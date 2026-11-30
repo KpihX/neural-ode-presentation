@@ -2,7 +2,6 @@
 kind: figure
 status: final
 annexe: true
-chrome: true
 figure: a03_table1_erratum
 caption: MNIST performance transcribed from Table 1 of the paper, and the v6 Figure 3c correction.
 ---

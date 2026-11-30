@@ -2,7 +2,6 @@
 kind: figure
 status: final
 annexe: true
-chrome: true
 figure: a04_lab2_metrics
 caption: Complete Lab 2 metrics, reproduced directly from the verified notebook outputs.
 ---

@@ -101,6 +101,8 @@ def slide_canvas(figsize=(9.16, 4.55)):
 
 def save_fig(fig, name: str) -> Path:
     """Save at the exact target box size, never with ``bbox_inches='tight'``."""
+    import matplotlib.pyplot as plt
     target = FIGS / f"{name}.png"
     fig.savefig(target, dpi=200, facecolor=PAPER)
+    plt.close(fig)
     return target

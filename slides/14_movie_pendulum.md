@@ -2,7 +2,7 @@
 kind: movie
 status: final
 movie: anim_pendulum_rollout
-formula: g/l = 9.81, c = 0.1, dt = 0.05  |  RMSE 1x: 0.334 discrete vs 0.420 continuous
+formula: θ̈ + 0.1θ̇ + 9.81 sin θ = 0, Δt = 0.05 s  |  1x RMSE: 0.334 discrete vs 0.420 continuous
 caption: Ground truth, discrete NN, and continuous Neural ODE rollouts with the phase portrait.
 ---
 

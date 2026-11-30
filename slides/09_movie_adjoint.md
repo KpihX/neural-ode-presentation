@@ -2,7 +2,7 @@
 kind: movie
 status: final
 movie: anim_adjoint_sweep
-formula: H = L + lambda^T f  <->  a_dot = -a^T df/dz  |  one augmented backward solve
+formula: H = L + λᵀf  |  ȧ = −aᵀ ∂f/∂z  |  one augmented backward solve in O(1) memory
 caption: Forward trajectory, then reverse augmented adjoint sweep accumulating dL/dtheta in O(1) memory.
 ---
 

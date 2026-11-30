@@ -2,7 +2,6 @@
 kind: figure
 status: final
 annexe: true
-chrome: true
 figure: a05_team_sources
 caption: Team ownership and the traceability chain for every claim in this deck.
 ---

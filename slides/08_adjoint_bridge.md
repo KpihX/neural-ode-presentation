@@ -7,7 +7,7 @@ caption: Algorithm 1 integrates the augmented system [z, a, dL/dtheta] backward 
 
 # The Mandatory Bridge: Costate Is the Neural ODE Adjoint
 
-> Hamiltonian H = L + lambda^T f; costate lambda_dot = -dH/dx; adjoint a_dot = -a^T df/dz.
+> Hamiltonian H = L + λᵀf; costate λ̇ = −∂H/∂x; adjoint ȧ = −aᵀ ∂f/∂z.
 
 ## Notes
 

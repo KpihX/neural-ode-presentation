@@ -2,7 +2,6 @@
 kind: figure
 status: final
 annexe: true
-chrome: true
 figure: a01_adjoint_proof
 caption: Full derivation: Lagrangian, integration by parts, stationarity, and the augmented backward ODE.
 ---

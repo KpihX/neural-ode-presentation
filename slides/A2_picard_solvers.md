@@ -2,7 +2,6 @@
 kind: figure
 status: final
 annexe: true
-chrome: true
 figure: a02_picard_solvers
 caption: Picard-Lindelof conditions beside the observed Euler and RK4 convergence orders.
 ---

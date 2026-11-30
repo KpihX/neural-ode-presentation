@@ -7,7 +7,7 @@ caption: Discrete wins 1x/2x/4x RMSE and costs 1.50 s versus 36.20 s; neither ga
 
 # Lab 2 Application: Damped Pendulum, an Honest Head-to-Head
 
-> g/l = 9.81, c = 0.1, dt = 0.05, and 4546 parameters in each model.
+> g/l = 9.81, c = 0.1, Δt = 0.05 s, and 4,546 parameters in each model.
 
 ## Notes
 

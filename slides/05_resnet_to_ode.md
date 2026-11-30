@@ -7,7 +7,7 @@ caption: x64 equivalence gives max absolute difference 0.0; observed Euler order
 
 # Intuition: a ResNet IS Forward Euler
 
-> h(k+1) = h(k) + f(h(k), theta_k) with dt = 1. Let the step size go to zero.
+> hₖ₊₁ = hₖ + f(hₖ, θₖ) with Δt = 1. Let the step size go to zero.
 
 ## Notes
 

@@ -2,7 +2,7 @@
 kind: movie
 status: final
 movie: anim_resnet_to_flow
-formula: h(k+1) = h(k) + f(h(k),theta_k)  ->  dz/dt = f(z,t,theta)
+formula: hₖ₊₁ = hₖ + Δt · f(hₖ, θₖ)   →   dz/dt = f(z, t, θ)
 caption: Discrete Euler jumps morph into a smooth continuous flow. The movie loops automatically.
 ---
 
