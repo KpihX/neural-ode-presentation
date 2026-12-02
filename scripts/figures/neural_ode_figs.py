@@ -514,7 +514,7 @@ def build_s10_gradmem(m: dict) -> None:
 
 
 # =========================================================================
-# S11 : Paper Figure 3a-d — Error Control, Time vs NFE, Bwd/Fwd Ratio, Depth (3 clicks)
+# S11 : Lab 1 Link — Solver Tolerance, Conditioning & NFE (3 clicks)
 # =========================================================================
 def build_s11_nfe(m: dict) -> None:
     sol = m["notebook_00"]["solvers"]
@@ -526,74 +526,61 @@ def build_s11_nfe(m: dict) -> None:
 
     for step in (1, 2, 3):
         fig = plt.figure(figsize=(FIG_W, FIG_H), facecolor=PAPER)
-        ax_a = fig.add_axes([0.08, 0.62, 0.38, 0.29])
-        ax_b = fig.add_axes([0.56, 0.62, 0.41, 0.29])
-        ax_c = fig.add_axes([0.08, 0.14, 0.38, 0.29])
-        ax_d = fig.add_axes([0.56, 0.14, 0.41, 0.29])
+        ax_l = fig.add_axes([0.08, 0.18, 0.38, 0.68])
+        ax_r = fig.add_axes([0.59, 0.36, 0.38, 0.50])
+        ax_bot = fig.add_axes([0.56, 0.05, 0.42, 0.24])
+        ax_bot.axis("off")
 
-        # (a) Error Control: Tolerance -> Global Error
+        # Left: Tolerance vs Steps (left y) and Error (right y)
         x_idx = np.arange(len(tols))
-        ax_a.semilogy(x_idx, errs_tsit, "o-", color=BLUE, lw=2.4, ms=5.5)
-        ax_a.set_xticks(x_idx)
-        ax_a.set_xticklabels([f"$10^{{{int(np.log10(t))}}}$" for t in tols], fontsize=8.2)
-        ax_a.set_ylabel("Solver error", fontsize=8.8, fontweight="bold", color=INK)
-        ax_a.set_title("(a) Error Control via Tolerance", fontsize=9.6, fontweight="bold", color=BLUE_D, pad=5)
-        ax_a.grid(True, which="both", ls=":", alpha=0.4)
-        ax_a.spines[["top", "right"]].set_visible(False)
+        l1 = ax_l.plot(x_idx, steps_tsit, "o-", color=BLUE, lw=2.6, ms=6.5, label="Tsit5 steps (NFE)")
+        ax_l.set_xticks(x_idx)
+        ax_l.set_xticklabels([f"$10^{{{int(np.log10(t))}}}$" for t in tols], fontsize=9)
+        ax_l.set_xlabel(r"Solver tolerance ($\mathrm{rtol}=\mathrm{atol}$)", fontsize=9.5, fontweight="bold", color=INK)
+        ax_l.set_ylabel("Solver steps", fontsize=9.5, fontweight="bold", color=BLUE)
+        ax_l.set_ylim(0, 95)
+        ax_l.tick_params(axis="y", labelcolor=BLUE)
+        ax_l.grid(True, ls=":", alpha=0.4)
+        ax_l.spines["top"].set_visible(False)
 
-        # (b) Speed/Precision Trade-off: Forward Time proportional to NFE
-        nfe_grid = np.array([8, 14, 35, 81], dtype=float)
-        rel_time = nfe_grid / nfe_grid[0]
-        ax_b.plot(nfe_grid, rel_time, "s-", color=TEAL, lw=2.4, ms=5.5)
-        ax_b.annotate("Relax tol at test time\nfor fast inference!",
-                      xy=(14, 14 / 8), xytext=(32, 3.0),
-                      arrowprops=dict(arrowstyle="->", color=TEAL, lw=1.4),
-                      fontsize=8.0, fontweight="bold", color=TEAL,
-                      bbox=dict(boxstyle="round,pad=0.2", fc=PAPER, ec=TEAL, lw=0.9))
-        ax_b.set_xlabel("Forward NFE", fontsize=8.4, fontweight="bold", color=INK)
-        ax_b.set_ylabel("Relative time", fontsize=8.8, fontweight="bold", color=INK)
-        ax_b.set_title("(b) Time Scales Linearly with NFE", fontsize=9.6, fontweight="bold", color=TEAL, pad=5)
-        ax_b.grid(True, ls=":", alpha=0.4)
-        ax_b.spines[["top", "right"]].set_visible(False)
+        ax_l2 = ax_l.twinx()
+        l2 = ax_l2.semilogy(x_idx, errs_tsit, "s--", color=CORAL, lw=2.4, ms=6.0, label="Global error")
+        ax_l2.set_ylabel("Global error (log)", fontsize=9.5, fontweight="bold", color=CORAL)
+        ax_l2.set_ylim(3e-10, 1e-1)
+        ax_l2.tick_params(axis="y", labelcolor=CORAL)
+        ax_l2.spines["top"].set_visible(False)
 
-        # (c) Backward vs Forward NFE (v6 Correction!)
+        lines = l1 + l2
+        labs = [ln.get_label() for ln in lines]
+        ax_l.legend(lines, labs, loc="upper center", frameon=True, facecolor=PAPER, edgecolor=GREY_P, fontsize=8.3)
+        ax_l.set_title("Lab 1 Link: Tolerance = Compute Budget", fontsize=10.3, fontweight="bold", color=BLUE_D, pad=8)
+
+        # Right: NFE growth during 2D ODE-Net training
         if step >= 2:
-            cats = ["Paper v1-v5\n(bugged log)", "Paper v6\n(corrected)", "Our JAX x64\n(62 / 68)"]
-            ratios = [0.50, 0.80, bd["nfe_ratio_backward_forward"]]
-            cols = [GREY_L, TEAL, BLUE]
-            bars = ax_c.bar(range(3), ratios, color=cols, width=0.50, edgecolor=INK, lw=0.8)
-            ax_c.axhline(1.0, color=CORAL, ls="--", lw=1.3)
-            ax_c.text(2.42, 1.03, "1.0x", ha="right", fontsize=7.8, fontweight="bold", color=CORAL)
-            for b, v in zip(bars, ratios):
-                ax_c.text(b.get_x() + b.get_width() / 2, v + 0.03, f"{v:.2f}",
-                          ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=INK)
-            ax_c.set_xticks(range(3))
-            ax_c.set_xticklabels(cats, fontsize=7.8, fontweight="bold")
-            ax_c.set_ylim(0, 1.22)
-            ax_c.set_ylabel("Bwd / Fwd NFE", fontsize=8.8, fontweight="bold", color=INK)
-            ax_c.set_title("(c) Backward vs Forward NFE (v6 Erratum)", fontsize=9.4, fontweight="bold", color=CORAL, pad=5)
-            ax_c.grid(True, axis="y", ls=":", alpha=0.4)
-            ax_c.spines[["top", "right"]].set_visible(False)
+            ax_r.plot(clf["nfe_steps"], clf["nfe_values"], "o-", color=BLUE, lw=2.6, ms=6.5)
+            ax_r.fill_between(clf["nfe_steps"], 0, clf["nfe_values"], color=BLUE_P, alpha=0.35)
+            ax_r.set_ylim(0, 29)
+            ax_r.set_xlabel("Training iteration", fontsize=9.2, fontweight="bold", color=INK)
+            ax_r.set_ylabel("Forward NFE", fontsize=9.2, fontweight="bold", color=BLUE)
+            ax_r.set_title("ODE-Net NFE Rises as Dynamics Stiffen", fontsize=10.3, fontweight="bold", color=BLUE_D, pad=8)
+            ax_r.annotate("NFE climbs 3 -> 23\n(higher stiffness / $\\kappa$)",
+                          xy=(200, 21), xytext=(320, 7),
+                          arrowprops=dict(arrowstyle="->", color=CORAL, lw=1.6),
+                          fontsize=8.6, fontweight="bold", color=CORAL,
+                          bbox=dict(boxstyle="round,pad=0.25", fc=PAPER, ec=CORAL, lw=1.0))
+            ax_r.grid(True, ls=":", alpha=0.4)
+            ax_r.spines[["top", "right"]].set_visible(False)
         else:
-            ax_c.axis("off")
+            ax_r.axis("off")
 
-        # (d) Implicit Depth: NFE grows during training
         if step >= 3:
-            ax_d.plot(clf["nfe_steps"], clf["nfe_values"], "o-", color=VIOLET, lw=2.4, ms=5.5)
-            ax_d.fill_between(clf["nfe_steps"], 0, clf["nfe_values"], color=VIOLET, alpha=0.12)
-            ax_d.annotate("Implicit depth grows\nas dynamics get richer",
-                          xy=(200, 21), xytext=(330, 7),
-                          arrowprops=dict(arrowstyle="->", color=VIOLET, lw=1.4),
-                          fontsize=8.0, fontweight="bold", color=VIOLET,
-                          bbox=dict(boxstyle="round,pad=0.2", fc=PAPER, ec=VIOLET, lw=0.9))
-            ax_d.set_ylim(0, 29)
-            ax_d.set_xlabel("Training step", fontsize=8.4, fontweight="bold", color=INK)
-            ax_d.set_ylabel("Forward NFE", fontsize=8.8, fontweight="bold", color=INK)
-            ax_d.set_title("(d) Implicit Depth (NFE) Rises During Training", fontsize=9.4, fontweight="bold", color=VIOLET, pad=5)
-            ax_d.grid(True, ls=":", alpha=0.4)
-            ax_d.spines[["top", "right"]].set_visible(False)
-        else:
-            ax_d.axis("off")
+            _card(ax_bot, 0.0, 0.04, 1.0, 0.92, fc=WASH, ec=TEAL, lw=1.4, r=0.05)
+            ax_bot.text(0.50, 0.72,
+                        rf"2D Classification: ODE-Net ({clf['odenet_params']} params, {clf['odenet_test_acc']*100:.1f}%) vs ResNet ({clf['resnet_params']} params, {clf['resnet_test_acc']*100:.1f}%)",
+                        ha="center", va="center", fontsize=8.4, fontweight="bold", color=INK, transform=ax_bot.transAxes)
+            ax_bot.text(0.50, 0.30,
+                        rf"v6 Erratum (Fig. 3c): bwd/fwd NFE $\approx 0.8$ (our x64 run: {bd['nfe_backward']}/{bd['nfe_forward']} = {bd['nfe_ratio_backward_forward']:.2f})",
+                        ha="center", va="center", fontsize=8.5, fontweight="bold", color=TEAL, transform=ax_bot.transAxes)
 
         save_fig(fig, f"s11_nfe_{step}")
 

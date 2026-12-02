@@ -2,13 +2,13 @@
 kind: build
 status: final
 steps: s11_nfe_1, s11_nfe_2, s11_nfe_3
-caption: Chen et al. (2018), Section 3 & Figure 3a-d (including v6 Fig. 3c erratum, Vanni et al. 2026).
+caption: 2D classification: 85 versus 331 parameters, NFE 3 to 23; v6 erratum backward/forward NFE = 0.91.
 ---
 
-# Paper Figure 3: Error Control, Speed Trade-off & Implicit Depth
+# Lab 1 Link: Solver Tolerance, Conditioning, and Compute
 
-> Tuning solver tolerance trades accuracy for speed; NFE acts as adaptive depth that grows during training.
+> Tsit5 goes from 8 to 81 steps as tolerance tightens, and error falls from 2.04e-2 to 1.97e-9.
 
 ## Notes
 
-Click 1: Figure 3a and 3b of the paper show explicit error control. Tightening the solver tolerance directly reduces numerical error, and forward wall-clock time scales linearly with the number of function evaluations, NFE. This gives a practical lever impossible in a fixed ResNet: train at high precision, then relax tolerance at test time for fast or low-power inference. Click 2: Figure 3c compares backward versus forward NFE. Earlier versions of the paper reported a ratio near 0.5 due to a logging bug; the v6 correction following Vanni et al. (2026) fixes the median ratio to roughly 0.8 across tolerances 1e-5 to 1e-1, and our own JAX verification measures 0.91. Even corrected, the adjoint pass is not only O(1) in memory, it is slightly cheaper than backpropagating through every forward evaluation. Click 3: Figure 3d shows implicit depth: NFE increases naturally throughout training as the learned dynamics become more complex, adapting compute to the problem without fixing L in advance.
+Click 1: tolerances are the step-size rules of Lab 1 applied to an ODE. At rtol and atol of 1e-3 the solver takes 8 steps and the error is 2.04e-2. At 1e-9 it takes 81 steps and the error is 1.97e-9. Accuracy is bought with function evaluations, not with parameters. Click 2: on our 2D classification task the ODE-Net uses 85 parameters where the ResNet uses 331, and the number of function evaluations climbs from 3 early in training to 23 later. Rising NFE is a conditioning story, exactly the kappa language of Lab 1. Click 3: be honest about the paper's correction. The v6 text reports a backward/forward NFE ratio of about 0.8 in Figure 3c, while our verified measurement is 0.91, from 62 backward and 68 forward evaluations. Both say the adjoint solve is not more expensive; we simply report our own number.
