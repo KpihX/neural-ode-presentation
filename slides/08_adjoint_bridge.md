@@ -2,13 +2,13 @@
 kind: build
 status: final
 steps: s08_adjoint_1, s08_adjoint_2, s08_adjoint_3, s08_adjoint_4
-caption: Algorithm 1 integrates the augmented system [z, a, dL/dtheta] backward in a single solve.
+caption: Algorithm 1: 1 forward ODE + 1 augmented 3-block backward ODE = one full learning step in O(1) memory.
 ---
 
-# The Mandatory Bridge: Costate Is the Neural ODE Adjoint
+# Algorithm 1: One Meta-ODE for the Entire Learning Step
 
-> Hamiltonian H = L + λᵀf; costate λ̇ = −∂H/∂x; adjoint ȧ = −aᵀ ∂f/∂z.
+> Define the adjoint a(t) = ∂L/∂z(t), derive its backward ODEs in z and θ, then pack all three into a single augmented solve.
 
 ## Notes
 
-Click 1: here is the course language. Pontryagin defines a Hamiltonian H = L plus lambda transposed times f, and the costate obeys lambda_dot = -dH/dx. The costate is the gradient of the objective with respect to the state. Click 2: here is the paper language. The neural ODE adjoint is a of t equals dL/dz of t, it obeys a_dot = -a transposed times df/dz, and the parameter gradient is minus the integral of a transposed times df/dtheta. These are the same equation. Click 3: both need a terminal condition at the final time, a(T) = dL/dz(T), and both are integrated backwards from t1 to t0. The reverse arrow is not a trick; it is the adjoint equation running in reverse time. Click 4: Algorithm 1 packages z, the adjoint a, and the accumulated gradient into one augmented ODE and integrates that system backward once. That single solve is why memory is constant.
+Click 1: start with the base forward ODE, dz/dt = f(z, t, theta), integrated from t0 to t1 to obtain z(t1) and the scalar loss L(z(t1)). To train theta without storing intermediate solver states, we define the adjoint state a(t) = dL/dz(t), the instantaneous sensitivity of the loss to the hidden state, initialized at the terminal boundary a(t1) = dL/dz(t1). Click 2: by the chain rule in continuous time, this adjoint obeys a backward ODE in state, da/dt = -a^T df/dz, and the parameter gradient obeys a second backward integral, dL/dtheta = -integral from t1 to t0 of a^T df/dtheta dt. Because both depend on z(t), we also reconstruct z(t) backward from z(t1) using the original dynamics f. Click 3: the key algorithmic insight of Chen et al. is to stack all three quantities, z(t), a(t), and the gradient accumulator a_theta(t), into one 3-component augmented state s(t). Its time derivative is a single vector field computed cheaply via vector-Jacobian products. Click 4: therefore, one complete training step reduces to just two calls to a black-box ODESolve: one forward solve to get z(t1), and one augmented backward solve of the meta-ODE from t1 to t0 to get the exact gradient dL/dtheta in O(1) memory, followed by a standard parameter update.

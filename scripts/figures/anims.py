@@ -40,7 +40,6 @@ from style import (  # noqa: E402
 W_IN, H_IN, DPI = 10.24, 5.76, 125  # 1280 x 720 exact
 METRICS_PATH = ROOT.parent / "nbs" / "figures_out" / "metrics.json"
 MOVIE_KEYS = (
-    "anim_resnet_to_flow",
     "anim_adjoint_sweep",
     "anim_pendulum_rollout",
 )
@@ -394,7 +393,6 @@ def anim_pendulum_rollout(m: dict) -> None:
 
 def build_all() -> None:
     metrics = load_metrics()
-    anim_resnet_to_flow()
     anim_adjoint_sweep(metrics)
     anim_pendulum_rollout(metrics)
 

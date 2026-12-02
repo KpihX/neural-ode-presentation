@@ -350,7 +350,7 @@ def build_s07_picard(m: dict) -> None:
 
 
 # =========================================================================
-# S08 : THE MANDATORY BRIDGE — Pontryagin Costate <-> Neural ODE Adjoint (4 clicks)
+# S08 : Algorithm 1 — Adjoint State, 2 Backward ODEs -> 1 Augmented Meta-ODE (4 clicks)
 # =========================================================================
 def build_s08_adjoint(m: dict) -> None:
     for step in (1, 2, 3, 4):
@@ -358,56 +358,90 @@ def build_s08_adjoint(m: dict) -> None:
         ax = fig.add_axes([0.01, 0.02, 0.98, 0.96])
         ax.axis("off")
 
-        # Left column: Pontryagin Optimal Control
-        _card(ax, 0.02, 0.34, 0.43, 0.62, fc="#FDF2F3", ec=CORAL, lw=1.7, r=0.03)
-        ax.text(0.235, 0.90, "Optimal Control (Lectures 1-3)", ha="center", va="center",
-                fontsize=11, fontweight="bold", color=CORAL, transform=ax.transAxes)
-        ax.text(0.235, 0.82, "Pontryagin Maximum Principle", ha="center", va="center",
-                fontsize=9.2, color=GREY, transform=ax.transAxes)
-        ax.text(0.235, 0.70, r"$H(x, u, \lambda) = L(x, u) + \lambda^\top f(x, u)$",
-                ha="center", va="center", fontsize=12.2, color=INK, transform=ax.transAxes)
-        ax.text(0.235, 0.55, r"$\dot{\lambda}(t) = -\frac{\partial H}{\partial x} = -\left(\frac{\partial f}{\partial x}\right)^\top \lambda$",
-                ha="center", va="center", fontsize=12.5, color=CORAL, transform=ax.transAxes)
-        ax.text(0.235, 0.41, r"Terminal: $\;\lambda(T) = \frac{\partial \Phi}{\partial x(T)}$   (costate = $\frac{\partial J}{\partial x}$)",
-                ha="center", va="center", fontsize=9.5, color=GREY, transform=ax.transAxes)
+        # --- STEP 1: Forward ODE + Adjoint Definition (Top-Left) ---
+        _card(ax, 0.015, 0.64, 0.430, 0.33, fc=WASH, ec=BLUE, lw=1.6, r=0.03)
+        ax.text(0.035, 0.925, "1. Base Forward ODE + Adjoint State", ha="left", va="center",
+                fontsize=10.0, fontweight="bold", color=BLUE_D, transform=ax.transAxes)
+        ax.text(0.230, 0.81,
+                r"$\frac{d\mathbf{z}}{dt} = f(\mathbf{z}(t), t, \theta)$  ($t_0 \to t_1$)  $\Rightarrow\; \mathbf{z}(t_1),\; \mathcal{L}$",
+                ha="center", va="center", fontsize=10.0, color=INK, transform=ax.transAxes)
+        ax.text(0.230, 0.70,
+                r"Adjoint:  $\mathbf{a}(t) \equiv \frac{\partial \mathcal{L}}{\partial \mathbf{z}(t)}$,   init $\mathbf{a}(t_1) = \frac{\partial \mathcal{L}}{\partial \mathbf{z}(t_1)}$",
+                ha="center", va="center", fontsize=9.7, fontweight="bold", color=BLUE, transform=ax.transAxes)
 
-        # Right column: Neural ODE Adjoint
+        # --- STEP 2: Two Backward ODEs (Bottom-Left) ---
         if step >= 2:
-            _card(ax, 0.55, 0.34, 0.43, 0.62, fc=WASH, ec=BLUE, lw=1.7, r=0.03)
-            ax.text(0.765, 0.90, "Neural ODEs (Chen et al., 2018)", ha="center", va="center",
-                    fontsize=11, fontweight="bold", color=BLUE_D, transform=ax.transAxes)
-            ax.text(0.765, 0.82, "Adjoint Sensitivity Method", ha="center", va="center",
-                    fontsize=9.2, color=GREY, transform=ax.transAxes)
-            ax.text(0.765, 0.70, r"$\mathbf{a}(t) = \frac{\partial \mathcal{L}}{\partial \mathbf{z}(t)}$",
-                    ha="center", va="center", fontsize=12.8, color=INK, transform=ax.transAxes)
-            ax.text(0.765, 0.55, r"$\frac{d\mathbf{a}}{dt} = -\mathbf{a}(t)^\top \frac{\partial f(\mathbf{z}, t, \theta)}{\partial \mathbf{z}}$",
-                    ha="center", va="center", fontsize=12.5, color=BLUE, transform=ax.transAxes)
-            ax.text(0.765, 0.41, r"$\frac{d\mathcal{L}}{d\theta} = -\int_{t_1}^{t_0} \mathbf{a}(t)^\top \frac{\partial f}{\partial \theta}\,dt$,   $\mathbf{a}(t_1) = \frac{\partial \mathcal{L}}{\partial \mathbf{z}(t_1)}$",
-                    ha="center", va="center", fontsize=9.5, color=GREY, transform=ax.transAxes)
+            _card(ax, 0.015, 0.275, 0.430, 0.32, fc="#FDF2F3", ec=CORAL, lw=1.6, r=0.03)
+            ax.text(0.035, 0.55, "2. Backward Dynamics (State + Params)", ha="left", va="center",
+                    fontsize=10.0, fontweight="bold", color=CORAL, transform=ax.transAxes)
+            ax.text(0.230, 0.45,
+                    r"ODE 1 (state):   $\frac{d\mathbf{a}}{dt} = -\mathbf{a}(t)^\top \frac{\partial f(\mathbf{z}, t, \theta)}{\partial \mathbf{z}}$",
+                    ha="center", va="center", fontsize=10.0, color=INK, transform=ax.transAxes)
+            ax.text(0.230, 0.335,
+                    r"ODE 2 (params):  $\frac{d\mathbf{a}_\theta}{dt} = -\mathbf{a}(t)^\top \frac{\partial f(\mathbf{z}, t, \theta)}{\partial \theta}$",
+                    ha="center", va="center", fontsize=10.0, color=INK, transform=ax.transAxes)
 
-        # Step 3: Bridge arrow
+        # --- STEP 3: Pack all 3 into ONE Augmented Meta-ODE (Right) ---
         if step >= 3:
+            # Connector arrow from left two cards to right meta-ODE card (generous breathing room)
             ax.annotate(
-                "", xy=(0.545, 0.65), xytext=(0.455, 0.65),
+                "", xy=(0.530, 0.62), xytext=(0.460, 0.62),
                 xycoords=ax.transAxes, textcoords=ax.transAxes,
-                arrowprops=dict(arrowstyle="<->", color=TEAL, lw=3.0),
+                arrowprops=dict(arrowstyle="->", color=TEAL, lw=2.8),
             )
-            ax.text(0.50, 0.75, r"$\mathbf{a}(t) \equiv \lambda(t)$", ha="center", va="center",
-                    fontsize=11.5, fontweight="bold", color=TEAL, transform=ax.transAxes,
-                    bbox=dict(boxstyle="round,pad=0.25", fc="#E6F5F3", ec=TEAL, lw=1.3))
-            ax.text(0.50, 0.54, "Same\nODE!", ha="center", va="center",
-                    fontsize=9.5, fontweight="bold", color=TEAL, transform=ax.transAxes)
+            ax.text(0.495, 0.70, "pack\n3-in-1", ha="center", va="center",
+                    fontsize=8.2, fontweight="bold", color=TEAL, transform=ax.transAxes)
 
-        # Step 4: Algorithm 1 augmented backward ODE
+            _card(ax, 0.540, 0.275, 0.445, 0.695, fc="#E6F5F3", ec=TEAL, lw=1.8, r=0.03)
+            ax.text(0.560, 0.925, "3. Single Augmented Meta-ODE", ha="left", va="center",
+                    fontsize=10.3, fontweight="bold", color=TEAL, transform=ax.transAxes)
+            ax.text(0.965, 0.925, r"$t_1 \to t_0$", ha="right", va="center",
+                    fontsize=9.4, fontweight="bold", color=BLUE_D, transform=ax.transAxes)
+
+            # Meta-state vector definition
+            ax.text(0.762, 0.795,
+                    r"Meta-state:   $\mathbf{s}(t) = \left[\;\mathbf{z}(t),\;\; \mathbf{a}(t),\;\; \mathbf{a}_\theta(t)\;\right]^\top$",
+                    ha="center", va="center", fontsize=10.3, color=INK, transform=ax.transAxes)
+
+            # Augmented dynamics boxed cleanly inside
+            _card(ax, 0.560, 0.50, 0.405, 0.225, fc=PAPER, ec=TEAL, lw=1.2, r=0.025)
+            ax.text(0.762, 0.65,
+                    r"$\frac{d\mathbf{s}}{dt} = f_{\mathrm{aug}}(\mathbf{s}, t) = \left[\;f,\;\; -\mathbf{a}^\top \frac{\partial f}{\partial \mathbf{z}},\;\; -\mathbf{a}^\top \frac{\partial f}{\partial \theta}\;\right]^\top$",
+                    ha="center", va="center", fontsize=10.0, color=INK, transform=ax.transAxes)
+            ax.text(0.762, 0.545,
+                    "Evaluated in one reverse-mode VJP per solver step",
+                    ha="center", va="center", fontsize=8.6, fontweight="bold", color=GREY, transform=ax.transAxes)
+
+            # Boundary condition -> result
+            ax.text(0.762, 0.415,
+                    r"Init at $t_1$:   $\mathbf{s}(t_1) = \left[\;\mathbf{z}(t_1),\;\; \frac{\partial \mathcal{L}}{\partial \mathbf{z}(t_1)},\;\; \mathbf{0}\;\right]^\top$",
+                    ha="center", va="center", fontsize=9.6, color=BLUE_D, transform=ax.transAxes)
+            ax.text(0.762, 0.32,
+                    r"Output at $t_0$:   $\mathbf{s}(t_0) = \left[\;\mathbf{z}(t_0),\;\; \frac{\partial \mathcal{L}}{\partial \mathbf{z}(t_0)},\;\; \frac{d\mathcal{L}}{d\theta}\;\right]^\top$",
+                    ha="center", va="center", fontsize=9.6, fontweight="bold", color=TEAL, transform=ax.transAxes)
+
+        # --- STEP 4: Full Learning Step = 2 ODESolve Calls (Bottom Pipeline) ---
         if step >= 4:
-            _card(ax, 0.02, 0.03, 0.96, 0.25, fc="#E6F5F3", ec=TEAL, lw=1.8, r=0.03)
-            ax.text(0.05, 0.21, "Algorithm 1: Single Augmented Backward Solve", ha="left", va="center",
-                    fontsize=10.5, fontweight="bold", color=TEAL, transform=ax.transAxes)
-            ax.text(0.95, 0.21, r"$\mathcal{O}(1)$ memory, reverse $t_1 \to t_0$", ha="right", va="center",
-                    fontsize=9.5, fontweight="bold", color=BLUE_D, transform=ax.transAxes)
-            ax.text(0.50, 0.10,
-                    r"$\frac{d}{dt}\left[\,\mathbf{z}(t),\;\mathbf{a}(t),\;\frac{\partial \mathcal{L}}{\partial \theta}\,\right] \;=\; \left[\,f(\mathbf{z},t,\theta),\;\; -\mathbf{a}(t)^\top \frac{\partial f}{\partial \mathbf{z}},\;\; -\mathbf{a}(t)^\top \frac{\partial f}{\partial \theta}\,\right]$   via vector-Jacobian products (VJPs)",
-                    ha="center", va="center", fontsize=11.2, color=INK, transform=ax.transAxes)
+            _card(ax, 0.015, 0.018, 0.97, 0.205, fc=WASH, ec=BLUE_D, lw=1.5, r=0.03)
+            ax.text(0.032, 0.182, "4. One Learning Step = Just Two ODESolve Calls  (O(1) Memory!)",
+                    ha="left", va="center", fontsize=9.8, fontweight="bold", color=BLUE_D, transform=ax.transAxes)
+
+            # 3 pipeline pills across bottom with generous top clearance
+            pills = [
+                (0.03, 0.27, BLUE_P, BLUE, r"1. $\mathrm{ODESolve}(\mathbf{z}(t_0),\, f,\, t_0 \to t_1)$"),
+                (0.34, 0.36, "#FCE8EA", CORAL, r"2. $\mathrm{ODESolve}(\mathbf{s}(t_1),\, f_{\mathrm{aug}},\, t_1 \to t_0)$"),
+                (0.74, 0.23, "#E6F5F3", TEAL, r"3. $\theta \leftarrow \theta - \eta\,\nabla_\theta \mathcal{L}$"),
+            ]
+            for px, pw, fc, ec, txt in pills:
+                _card(ax, px, 0.038, pw, 0.084, fc=fc, ec=ec, lw=1.2, r=0.025)
+                ax.text(px + pw / 2, 0.080, txt, ha="center", va="center",
+                        fontsize=9.1, fontweight="bold", color=INK, transform=ax.transAxes)
+            ax.annotate("", xy=(0.335, 0.080), xytext=(0.305, 0.080),
+                        xycoords=ax.transAxes, textcoords=ax.transAxes,
+                        arrowprops=dict(arrowstyle="->", color=INK, lw=1.8))
+            ax.annotate("", xy=(0.735, 0.080), xytext=(0.705, 0.080),
+                        xycoords=ax.transAxes, textcoords=ax.transAxes,
+                        arrowprops=dict(arrowstyle="->", color=INK, lw=1.8))
 
         save_fig(fig, f"s08_adjoint_{step}")
 
