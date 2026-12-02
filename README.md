@@ -7,11 +7,9 @@ of the APM_51178 decentralisation and privacy presentation.
 
 ## What is in the built deck
 
-- **19 main slides** and **5 proof annexes** (A1 to A5).
-- **Native OOXML click reveals**: 8 build slides, 2 progressive column slides,
-  one per conceptual layer. Space or right arrow advances each layer.
-- **3 embedded auto-looping MP4s** at 1280x720 and 24 fps: ResNet to flow,
-  forward plus reverse adjoint sweep, and the Lab 2 pendulum rollout.
+- **17 main slides** and **5 proof annexes** (A1 to A5), including 3 TODO placeholders for Parts II, III, and IV.
+- **Native OOXML click reveals**: 20 on-click animations across build and progressive column slides. Space or right arrow advances each layer.
+- **2 embedded auto-looping MP4s** at 1280x720 and 24 fps: forward plus reverse adjoint sweep (`ODESolve`), and the real 3-way Lab 2 pendulum rollout with mechanical energy `E(t)`.
 - Every number is read at build time from `../nbs/figures_out/metrics.json` or
   transcribed from `refs/chen2018_neural_ode.pdf`. None is invented.
 
