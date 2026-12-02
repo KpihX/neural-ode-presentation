@@ -2,13 +2,13 @@
 kind: build
 status: final
 steps: s10_gradient_1, s10_gradient_2, s10_gradient_3
-caption: Memory stays at 56 B, versus 65,536 B for backprop at L = 4096, a factor of 1170.
+caption: Chen et al. (2018), Section 3 & Table 1 (MNIST). L = discrete layers; L̃ = solver NFE (implicit depth).
 ---
 
-# Verified JAX x64: Algorithm 1 Matches Exact Autodiff
+# Paper Section 3: Replacing ResNets with ODEs on MNIST
 
-> Relative error 3.92e-12 versus RK4 AD, 4.79e-12 versus diffrax AD, 5.63e-10 versus finite differences.
+> Six residual blocks replaced by one ODESolve module: same accuracy, 2.7x fewer parameters, O(1) memory.
 
 ## Notes
 
-Click 1: we start from theta0 = (0.6, -0.4, 0.3) and compare four gradients: Algorithm 1, direct autodiff through an RK4 integrator, autodiff through diffrax, and finite differences. The bars are visually indistinguishable at this scale. Click 2: the relative errors tell the real story. Algorithm 1 is within 3.92e-12 of RK4 autodiff and 4.79e-12 of diffrax autodiff. Finite differences are the outlier at 5.63e-10, which is what we expect from a step-size-limited estimate. Click 3: now the memory plot. Backprop retained bytes grow with depth and reach 65,536 at L equals 4096. The adjoint retains 56 bytes at every depth, a factor of 1170. That is the entire reason this method matters for large models.
+Click 1: in Section 3, Chen et al. test supervised learning on MNIST. Their baseline ResNet downsamples the image twice and applies 6 standard residual blocks, totalling 0.60 million parameters. In RK-Net and ODE-Net, those 6 residual blocks are replaced by a single ODESolve module with only 0.22 million parameters, nearly three times fewer. Here L is the number of discrete layers, and L tilde is the number of function evaluations requested by the ODE solver, acting as an implicit depth. Click 2: Table 1 shows the results. The 1-Layer MLP reaches 1.60 percent test error. ResNet reaches 0.41 percent with O(L) memory. RK-Net, which backpropagates directly through a Runge-Kutta solver, reaches 0.47 percent but still pays O(L tilde) memory. ODE-Net, trained with the adjoint sensitivity method, reaches 0.42 percent with O(1) memory. Click 3: the takeaway is clean: ODE-Net matches ResNet accuracy with 2.7 times fewer parameters and constant memory, and unlike RK-Net it works with implicit solvers such as Adams (LSODE/VODE) where direct backpropagation is impractical.

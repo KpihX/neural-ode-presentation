@@ -350,7 +350,7 @@ def build_s07_picard(m: dict) -> None:
 
 
 # =========================================================================
-# S08 : Algorithm 1 — Adjoint State, 2 Backward ODEs -> 1 Augmented Meta-ODE (4 clicks)
+# S08 : Algorithm 1 — Exact Paper Notation (Chen et al., 2018, Sec. 2) (4 clicks)
 # =========================================================================
 def build_s08_adjoint(m: dict) -> None:
     for step in (1, 2, 3, 4):
@@ -358,32 +358,31 @@ def build_s08_adjoint(m: dict) -> None:
         ax = fig.add_axes([0.01, 0.02, 0.98, 0.96])
         ax.axis("off")
 
-        # --- STEP 1: Forward ODE + Adjoint Definition (Top-Left) ---
+        # --- STEP 1: Forward ODE (Eq. 3) + Adjoint State ---
         _card(ax, 0.015, 0.64, 0.430, 0.33, fc=WASH, ec=BLUE, lw=1.6, r=0.03)
-        ax.text(0.035, 0.925, "1. Base Forward ODE + Adjoint State", ha="left", va="center",
+        ax.text(0.035, 0.925, "1. Forward ODE (Eq. 3) & Adjoint", ha="left", va="center",
                 fontsize=10.0, fontweight="bold", color=BLUE_D, transform=ax.transAxes)
         ax.text(0.230, 0.81,
-                r"$\frac{d\mathbf{z}}{dt} = f(\mathbf{z}(t), t, \theta)$  ($t_0 \to t_1$)  $\Rightarrow\; \mathbf{z}(t_1),\; \mathcal{L}$",
-                ha="center", va="center", fontsize=10.0, color=INK, transform=ax.transAxes)
+                r"$\mathbf{z}(t_1) = \mathrm{ODESolve}(\mathbf{z}(t_0),\, f,\, t_0,\, t_1,\, \theta)$",
+                ha="center", va="center", fontsize=9.8, color=INK, transform=ax.transAxes)
         ax.text(0.230, 0.70,
-                r"Adjoint:  $\mathbf{a}(t) \equiv \frac{\partial \mathcal{L}}{\partial \mathbf{z}(t)}$,   init $\mathbf{a}(t_1) = \frac{\partial \mathcal{L}}{\partial \mathbf{z}(t_1)}$",
+                r"Adjoint:  $\mathbf{a}(t) = \frac{\partial L}{\partial \mathbf{z}(t)}$,   init $\mathbf{a}(t_1) = \frac{\partial L}{\partial \mathbf{z}(t_1)}$",
                 ha="center", va="center", fontsize=9.7, fontweight="bold", color=BLUE, transform=ax.transAxes)
 
-        # --- STEP 2: Two Backward ODEs (Bottom-Left) ---
+        # --- STEP 2: Two Backward Equations (Eq. 4 & Eq. 5) ---
         if step >= 2:
             _card(ax, 0.015, 0.275, 0.430, 0.32, fc="#FDF2F3", ec=CORAL, lw=1.6, r=0.03)
-            ax.text(0.035, 0.55, "2. Backward Dynamics (State + Params)", ha="left", va="center",
+            ax.text(0.035, 0.55, "2. Backward Dynamics (Eq. 4 & Eq. 5)", ha="left", va="center",
                     fontsize=10.0, fontweight="bold", color=CORAL, transform=ax.transAxes)
             ax.text(0.230, 0.45,
-                    r"ODE 1 (state):   $\frac{d\mathbf{a}}{dt} = -\mathbf{a}(t)^\top \frac{\partial f(\mathbf{z}, t, \theta)}{\partial \mathbf{z}}$",
-                    ha="center", va="center", fontsize=10.0, color=INK, transform=ax.transAxes)
+                    r"Eq. (4):   $\frac{d\mathbf{a}(t)}{dt} = -\mathbf{a}(t)^\top \frac{\partial f(\mathbf{z}(t), t, \theta)}{\partial \mathbf{z}}$",
+                    ha="center", va="center", fontsize=9.9, color=INK, transform=ax.transAxes)
             ax.text(0.230, 0.335,
-                    r"ODE 2 (params):  $\frac{d\mathbf{a}_\theta}{dt} = -\mathbf{a}(t)^\top \frac{\partial f(\mathbf{z}, t, \theta)}{\partial \theta}$",
-                    ha="center", va="center", fontsize=10.0, color=INK, transform=ax.transAxes)
+                    r"Eq. (5):   $\frac{dL}{d\theta} = -\int_{t_1}^{t_0} \mathbf{a}(t)^\top \frac{\partial f(\mathbf{z}(t), t, \theta)}{\partial \theta}\,dt$",
+                    ha="center", va="center", fontsize=9.9, color=INK, transform=ax.transAxes)
 
-        # --- STEP 3: Pack all 3 into ONE Augmented Meta-ODE (Right) ---
+        # --- STEP 3: Algorithm 1 — Pack all 3 into aug_dynamics (Right) ---
         if step >= 3:
-            # Connector arrow from left two cards to right meta-ODE card (generous breathing room)
             ax.annotate(
                 "", xy=(0.530, 0.62), xytext=(0.460, 0.62),
                 xycoords=ax.transAxes, textcoords=ax.transAxes,
@@ -393,53 +392,52 @@ def build_s08_adjoint(m: dict) -> None:
                     fontsize=8.2, fontweight="bold", color=TEAL, transform=ax.transAxes)
 
             _card(ax, 0.540, 0.275, 0.445, 0.695, fc="#E6F5F3", ec=TEAL, lw=1.8, r=0.03)
-            ax.text(0.560, 0.925, "3. Single Augmented Meta-ODE", ha="left", va="center",
-                    fontsize=10.3, fontweight="bold", color=TEAL, transform=ax.transAxes)
+            ax.text(0.560, 0.925, "3. Algorithm 1: Single Augmented ODE", ha="left", va="center",
+                    fontsize=10.2, fontweight="bold", color=TEAL, transform=ax.transAxes)
             ax.text(0.965, 0.925, r"$t_1 \to t_0$", ha="right", va="center",
                     fontsize=9.4, fontweight="bold", color=BLUE_D, transform=ax.transAxes)
 
-            # Meta-state vector definition
-            ax.text(0.762, 0.795,
-                    r"Meta-state:   $\mathbf{s}(t) = \left[\;\mathbf{z}(t),\;\; \mathbf{a}(t),\;\; \mathbf{a}_\theta(t)\;\right]^\top$",
-                    ha="center", va="center", fontsize=10.3, color=INK, transform=ax.transAxes)
+            ax.text(0.762, 0.805,
+                    r"$s_0 = \left[\;\mathbf{z}(t_1),\;\; \frac{\partial L}{\partial \mathbf{z}(t_1)},\;\; \mathbf{0}_{|\theta|}\;\right]$",
+                    ha="center", va="center", fontsize=10.2, color=BLUE_D, transform=ax.transAxes)
 
-            # Augmented dynamics boxed cleanly inside
-            _card(ax, 0.560, 0.50, 0.405, 0.225, fc=PAPER, ec=TEAL, lw=1.2, r=0.025)
-            ax.text(0.762, 0.65,
-                    r"$\frac{d\mathbf{s}}{dt} = f_{\mathrm{aug}}(\mathbf{s}, t) = \left[\;f,\;\; -\mathbf{a}^\top \frac{\partial f}{\partial \mathbf{z}},\;\; -\mathbf{a}^\top \frac{\partial f}{\partial \theta}\;\right]^\top$",
-                    ha="center", va="center", fontsize=10.0, color=INK, transform=ax.transAxes)
-            ax.text(0.762, 0.545,
-                    "Evaluated in one reverse-mode VJP per solver step",
-                    ha="center", va="center", fontsize=8.6, fontweight="bold", color=GREY, transform=ax.transAxes)
+            _card(ax, 0.558, 0.49, 0.410, 0.245, fc=PAPER, ec=TEAL, lw=1.2, r=0.025)
+            ax.text(0.763, 0.675,
+                    r"$\mathrm{aug\_dynamics}([\mathbf{z}(t),\, \mathbf{a}(t),\, \cdot],\, t,\, \theta):$",
+                    ha="center", va="center", fontsize=9.5, fontweight="bold", color=TEAL, transform=ax.transAxes)
+            ax.text(0.763, 0.59,
+                    r"$\left[\;f(\mathbf{z}(t), t, \theta),\;\; -\mathbf{a}(t)^\top \frac{\partial f}{\partial \mathbf{z}},\;\; -\mathbf{a}(t)^\top \frac{\partial f}{\partial \theta}\;\right]$",
+                    ha="center", va="center", fontsize=9.6, color=INK, transform=ax.transAxes)
+            ax.text(0.763, 0.515,
+                    "Two cheap vector-Jacobian products (VJPs) per step",
+                    ha="center", va="center", fontsize=8.3, color=GREY, transform=ax.transAxes)
 
-            # Boundary condition -> result
-            ax.text(0.762, 0.415,
-                    r"Init at $t_1$:   $\mathbf{s}(t_1) = \left[\;\mathbf{z}(t_1),\;\; \frac{\partial \mathcal{L}}{\partial \mathbf{z}(t_1)},\;\; \mathbf{0}\;\right]^\top$",
-                    ha="center", va="center", fontsize=9.6, color=BLUE_D, transform=ax.transAxes)
-            ax.text(0.762, 0.32,
-                    r"Output at $t_0$:   $\mathbf{s}(t_0) = \left[\;\mathbf{z}(t_0),\;\; \frac{\partial \mathcal{L}}{\partial \mathbf{z}(t_0)},\;\; \frac{d\mathcal{L}}{d\theta}\;\right]^\top$",
-                    ha="center", va="center", fontsize=9.6, fontweight="bold", color=TEAL, transform=ax.transAxes)
+            ax.text(0.762, 0.40,
+                    r"$\left[\mathbf{z}(t_0),\; \frac{\partial L}{\partial \mathbf{z}(t_0)},\; \frac{\partial L}{\partial \theta}\right] = \mathrm{ODESolve}(s_0,\, \mathrm{aug\_dynamics},\, t_1,\, t_0,\, \theta)$",
+                    ha="center", va="center", fontsize=8.7, fontweight="bold", color=INK, transform=ax.transAxes)
+            ax.text(0.762, 0.315,
+                    r"Black-box solver: works with any ODE integrator, $\mathcal{O}(1)$ RAM",
+                    ha="center", va="center", fontsize=8.6, fontweight="bold", color=TEAL, transform=ax.transAxes)
 
-        # --- STEP 4: Full Learning Step = 2 ODESolve Calls (Bottom Pipeline) ---
+        # --- STEP 4: One Learning Step = Just 2 ODESolve Calls ---
         if step >= 4:
             _card(ax, 0.015, 0.018, 0.97, 0.205, fc=WASH, ec=BLUE_D, lw=1.5, r=0.03)
-            ax.text(0.032, 0.182, "4. One Learning Step = Just Two ODESolve Calls  (O(1) Memory!)",
+            ax.text(0.032, 0.182, "4. One Learning Step = Just Two Black-Box ODESolve Calls",
                     ha="left", va="center", fontsize=9.8, fontweight="bold", color=BLUE_D, transform=ax.transAxes)
 
-            # 3 pipeline pills across bottom with generous top clearance
             pills = [
-                (0.03, 0.27, BLUE_P, BLUE, r"1. $\mathrm{ODESolve}(\mathbf{z}(t_0),\, f,\, t_0 \to t_1)$"),
-                (0.34, 0.36, "#FCE8EA", CORAL, r"2. $\mathrm{ODESolve}(\mathbf{s}(t_1),\, f_{\mathrm{aug}},\, t_1 \to t_0)$"),
-                (0.74, 0.23, "#E6F5F3", TEAL, r"3. $\theta \leftarrow \theta - \eta\,\nabla_\theta \mathcal{L}$"),
+                (0.03, 0.28, BLUE_P, BLUE, r"1. $\mathrm{ODESolve}(\mathbf{z}(t_0), f, t_0, t_1, \theta)$"),
+                (0.345, 0.38, "#FCE8EA", CORAL, r"2. $\mathrm{ODESolve}(s_0, \mathrm{aug\_dynamics}, t_1, t_0, \theta)$"),
+                (0.76, 0.21, "#E6F5F3", TEAL, r"3. $\theta \leftarrow \theta - \eta\,\frac{\partial L}{\partial \theta}$"),
             ]
             for px, pw, fc, ec, txt in pills:
                 _card(ax, px, 0.038, pw, 0.084, fc=fc, ec=ec, lw=1.2, r=0.025)
                 ax.text(px + pw / 2, 0.080, txt, ha="center", va="center",
-                        fontsize=9.1, fontweight="bold", color=INK, transform=ax.transAxes)
-            ax.annotate("", xy=(0.335, 0.080), xytext=(0.305, 0.080),
+                        fontsize=8.8, fontweight="bold", color=INK, transform=ax.transAxes)
+            ax.annotate("", xy=(0.340, 0.080), xytext=(0.315, 0.080),
                         xycoords=ax.transAxes, textcoords=ax.transAxes,
                         arrowprops=dict(arrowstyle="->", color=INK, lw=1.8))
-            ax.annotate("", xy=(0.735, 0.080), xytext=(0.705, 0.080),
+            ax.annotate("", xy=(0.755, 0.080), xytext=(0.730, 0.080),
                         xycoords=ax.transAxes, textcoords=ax.transAxes,
                         arrowprops=dict(arrowstyle="->", color=INK, lw=1.8))
 
@@ -447,84 +445,76 @@ def build_s08_adjoint(m: dict) -> None:
 
 
 # =========================================================================
-# S10 : Verified JAX x64 Proof — Exact Gradients & O(1) Memory (3 clicks)
+# S10 : Paper Section 3 — Replacing ResNets with ODEs on MNIST (Table 1) (3 clicks)
 # =========================================================================
 def build_s10_gradmem(m: dict) -> None:
-    gc = m["notebook_01"]["gradient_checks"]
-    mem = m["notebook_01"]["memory"]
-    rel_rk4 = gc["alg1_vs_ad_rk4_rel"]
-    rel_dfx = gc["alg1_vs_ad_diffrax_rel"]
-    rel_fd = gc["alg1_vs_fd_rel"]
-    g_alg1 = gc["alg1_grad"]
-    g_rk4 = gc["ad_rk4_grad"]
-    g_dfx = gc["ad_diffrax_grad"]
-    g_fd = gc["fd_grad"]
-
     for step in (1, 2, 3):
         fig = plt.figure(figsize=(FIG_W, FIG_H), facecolor=PAPER)
-        ax_l = fig.add_axes([0.16, 0.17, 0.40, 0.70])
-        ax_r = fig.add_axes([0.60, 0.06, 0.38, 0.88])
-        ax_r.axis("off")
+        ax = fig.add_axes([0.02, 0.03, 0.96, 0.94])
+        ax.axis("off")
 
-        # Left: Clean horizontal log-scale relative error bars
-        labels = ["vs RK4 AD\n(discrete)", "vs diffrax AD\n(adaptive)", "vs Finite Diff\n(central)"]
-        vals = [rel_rk4, rel_dfx, rel_fd]
-        cols = [BLUE, TEAL, AMBER]
-        y_pos = np.arange(len(labels))
-        bars = ax_l.barh(y_pos, vals, color=cols, height=0.52, edgecolor=INK, lw=0.9)
-        ax_l.set_xscale("log")
-        ax_l.set_xlim(1e-13, 1e-7)
-        ax_l.set_yticks(y_pos)
-        ax_l.set_yticklabels(labels, fontsize=9.2, fontweight="bold", color=INK)
-        ax_l.axvline(1e-8, color=CORAL, ls="--", lw=1.6)
-        ax_l.text(1.3e-8, 2.38, r"target $10^{-8}$", fontsize=8.5, fontweight="bold", color=CORAL)
-        for bar, v in zip(bars, vals):
-            ax_l.text(v * 1.45, bar.get_y() + bar.get_height() / 2,
-                      f"{v:.2e}", va="center", ha="left", fontsize=9.2, fontweight="bold", color=INK)
-        ax_l.set_xlabel(r"Relative error $\|\nabla_{\mathrm{Alg1}} - \nabla_{\mathrm{ref}}\| / \|\nabla_{\mathrm{ref}}\|$",
-                        fontsize=9.2, fontweight="bold", color=INK)
-        ax_l.set_title("Algorithm 1 Gradient Verification (x64)", fontsize=10.5, fontweight="bold", color=BLUE_D, pad=8)
-        ax_l.grid(True, axis="x", which="both", ls=":", alpha=0.45)
-        ax_l.spines[["top", "right"]].set_visible(False)
+        # --- STEP 1: Paper Architecture Contrast (Top) ---
+        _card(ax, 0.01, 0.72, 0.47, 0.25, fc=WASH, ec=BLUE, lw=1.4, r=0.03)
+        ax.text(0.03, 0.91, "Baseline ResNet (6 Residual Blocks)", ha="left", va="center",
+                fontsize=9.8, fontweight="bold", color=BLUE_D, transform=ax.transAxes)
+        ax.text(0.03, 0.80,
+                r"2x downsample $\to$ 6 discrete blocks ($L=6$, $0.60\,\mathrm{M}$ params)",
+                ha="left", va="center", fontsize=8.9, color=INK, transform=ax.transAxes)
 
-        # Right: Exact gradient components card + memory verification
+        _card(ax, 0.52, 0.72, 0.47, 0.25, fc="#E6F5F3", ec=TEAL, lw=1.5, r=0.03)
+        ax.text(0.54, 0.91, "ODE-Net & RK-Net (Single ODESolve Module)", ha="left", va="center",
+                fontsize=9.8, fontweight="bold", color=TEAL, transform=ax.transAxes)
+        ax.text(0.54, 0.80,
+                r"2x downsample $\to$ $\mathrm{ODESolve}$ ($0.22\,\mathrm{M}$ params; depth $\tilde{L} =$ NFE)",
+                ha="left", va="center", fontsize=8.9, color=INK, transform=ax.transAxes)
+
+        ax.annotate("", xy=(0.515, 0.845), xytext=(0.485, 0.845),
+                    xycoords=ax.transAxes, textcoords=ax.transAxes,
+                    arrowprops=dict(arrowstyle="->", color=TEAL, lw=2.2))
+
+        # --- STEP 2: Paper Table 1 (MNIST) ---
         if step >= 2:
-            _card(ax_r, 0.02, 0.44, 0.96, 0.50, fc=WASH, ec=BLUE, lw=1.5, r=0.04)
-            ax_r.text(0.50, 0.87, r"Gradient $\nabla_\theta \mathcal{L}$ at $\theta_0 = (0.6, -0.4, 0.3)$",
-                      ha="center", va="center", fontsize=9.8, fontweight="bold", color=BLUE_D,
-                      transform=ax_r.transAxes)
+            ax.text(0.015, 0.665, "Table 1: Supervised Classification on MNIST (Chen et al., NeurIPS 2018)",
+                    ha="left", va="center", fontsize=10.2, fontweight="bold", color=INK, transform=ax.transAxes)
             rows = [
-                ("Algorithm 1", g_alg1, BLUE),
-                ("RK4 Autodiff", g_rk4, TEAL),
-                ("diffrax AD", g_dfx, VIOLET),
-                ("Finite Diff", g_fd, GREY),
+                ("Model", "Test Error", "# Params", "Memory", "Time", "Backprop Strategy"),
+                ("1-Layer MLP (LeCun 98)", "1.60%", "0.24 M", "-", "-", "Standard backprop"),
+                ("ResNet (6 blocks)", "0.41%", "0.60 M", r"$\mathcal{O}(L)$", r"$\mathcal{O}(L)$", "Store all L activations"),
+                ("RK-Net (Runge-Kutta)", "0.47%", "0.22 M", r"$\mathcal{O}(\tilde{L})$", r"$\mathcal{O}(\tilde{L})$", "Direct AD through RK"),
+                ("ODE-Net (Adjoint)", "0.42%", "0.22 M", r"$\mathcal{O}(1)$", r"$\mathcal{O}(\tilde{L})$", "Algorithm 1 (Adams/VODE)"),
             ]
-            for idx, (name, vec, col) in enumerate(rows):
-                y = 0.74 - idx * 0.085
-                ax_r.text(0.06, y, name, ha="left", va="center", fontsize=8.8, fontweight="bold",
-                          color=col, transform=ax_r.transAxes)
-                ax_r.text(0.94, y, f"[{vec[0]:+.6f}, {vec[1]:+.6f}, {vec[2]:+.6f}]",
-                          ha="right", va="center", fontsize=8.4, family="monospace", color=INK,
-                          transform=ax_r.transAxes)
+            xs = [0.025, 0.29, 0.42, 0.55, 0.66, 0.74]
+            y = 0.59
+            dy = 0.088
+            for idx, row in enumerate(rows):
+                if idx == 0:
+                    _card(ax, 0.01, y - 0.036, 0.98, 0.074, fc=BLUE_P, ec=BLUE, lw=1.1, r=0.02)
+                elif idx == 4:
+                    _card(ax, 0.01, y - 0.036, 0.98, 0.074, fc="#E6F5F3", ec=TEAL, lw=1.4, r=0.02)
+                elif idx % 2 == 1:
+                    ax.add_patch(mpatches.Rectangle((0.01, y - 0.036), 0.98, 0.076, fc=WASH, ec="none", transform=ax.transAxes))
+                for j, val in enumerate(row):
+                    col = BLUE_D if idx == 0 else (TEAL if idx == 4 and j in (0, 1, 2, 3) else (CORAL if idx == 3 and j == 3 else INK))
+                    fw = "bold" if idx in (0, 4) else "normal"
+                    ha = "left" if j in (0, 5) else "center"
+                    ax.text(xs[j], y, val, ha=ha, va="center", fontsize=9.1, fontweight=fw, color=col, transform=ax.transAxes)
+                y -= dy
 
+        # --- STEP 3: Key Insight Banner ---
         if step >= 3:
-            _card(ax_r, 0.02, 0.06, 0.96, 0.32, fc="#E6F5F3", ec=TEAL, lw=1.6, r=0.04)
-            ax_r.text(0.50, 0.30, "Same Exact Gradient, Constant Memory",
-                      ha="center", va="center", fontsize=10.2, fontweight="bold", color=TEAL,
-                      transform=ax_r.transAxes)
-            ax_r.text(0.50, 0.19,
-                      rf"At $L = 4096$:  Backprop $= 65{{,}}536\,\mathrm{{B}}$  vs  Adjoint $= 56\,\mathrm{{B}}$",
-                      ha="center", va="center", fontsize=9.5, color=INK, transform=ax_r.transAxes)
-            ax_r.text(0.50, 0.10,
-                      rf"Measured reduction: ${mem['ratio_at_last_L']:.0f}\times$ less activation RAM",
-                      ha="center", va="center", fontsize=9.5, fontweight="bold", color=BLUE_D,
-                      transform=ax_r.transAxes)
+            _card(ax, 0.01, 0.025, 0.98, 0.125, fc="#E6F5F3", ec=TEAL, lw=1.5, r=0.03)
+            ax.text(0.50, 0.110,
+                    r"ODE-Net matches ResNet accuracy ($0.42\%$ vs $0.41\%$) with $2.7\times$ fewer parameters and $\mathcal{O}(1)$ memory.",
+                    ha="center", va="center", fontsize=9.8, fontweight="bold", color=TEAL, transform=ax.transAxes)
+            ax.text(0.50, 0.055,
+                    "Crucial bonus: Adjoint works with implicit solvers (Adams / LSODE / VODE) where direct backprop (RK-Net) is intractable.",
+                    ha="center", va="center", fontsize=8.9, color=INK, transform=ax.transAxes)
 
         save_fig(fig, f"s10_gradient_{step}")
 
 
 # =========================================================================
-# S11 : Lab 1 Link — Solver Tolerance, Conditioning & NFE (3 clicks)
+# S11 : Paper Figure 3a-d — Error Control, Time vs NFE, Bwd/Fwd Ratio, Depth (3 clicks)
 # =========================================================================
 def build_s11_nfe(m: dict) -> None:
     sol = m["notebook_00"]["solvers"]
@@ -536,61 +526,74 @@ def build_s11_nfe(m: dict) -> None:
 
     for step in (1, 2, 3):
         fig = plt.figure(figsize=(FIG_W, FIG_H), facecolor=PAPER)
-        ax_l = fig.add_axes([0.08, 0.18, 0.38, 0.68])
-        ax_r = fig.add_axes([0.59, 0.36, 0.38, 0.50])
-        ax_bot = fig.add_axes([0.56, 0.05, 0.42, 0.24])
-        ax_bot.axis("off")
+        ax_a = fig.add_axes([0.08, 0.62, 0.38, 0.29])
+        ax_b = fig.add_axes([0.56, 0.62, 0.41, 0.29])
+        ax_c = fig.add_axes([0.08, 0.14, 0.38, 0.29])
+        ax_d = fig.add_axes([0.56, 0.14, 0.41, 0.29])
 
-        # Left: Tolerance vs Steps (left y) and Error (right y)
+        # (a) Error Control: Tolerance -> Global Error
         x_idx = np.arange(len(tols))
-        l1 = ax_l.plot(x_idx, steps_tsit, "o-", color=BLUE, lw=2.6, ms=6.5, label="Tsit5 steps (NFE)")
-        ax_l.set_xticks(x_idx)
-        ax_l.set_xticklabels([f"$10^{{{int(np.log10(t))}}}$" for t in tols], fontsize=9)
-        ax_l.set_xlabel(r"Solver tolerance ($\mathrm{rtol}=\mathrm{atol}$)", fontsize=9.5, fontweight="bold", color=INK)
-        ax_l.set_ylabel("Solver steps", fontsize=9.5, fontweight="bold", color=BLUE)
-        ax_l.set_ylim(0, 95)
-        ax_l.tick_params(axis="y", labelcolor=BLUE)
-        ax_l.grid(True, ls=":", alpha=0.4)
-        ax_l.spines["top"].set_visible(False)
+        ax_a.semilogy(x_idx, errs_tsit, "o-", color=BLUE, lw=2.4, ms=5.5)
+        ax_a.set_xticks(x_idx)
+        ax_a.set_xticklabels([f"$10^{{{int(np.log10(t))}}}$" for t in tols], fontsize=8.2)
+        ax_a.set_ylabel("Solver error", fontsize=8.8, fontweight="bold", color=INK)
+        ax_a.set_title("(a) Error Control via Tolerance", fontsize=9.6, fontweight="bold", color=BLUE_D, pad=5)
+        ax_a.grid(True, which="both", ls=":", alpha=0.4)
+        ax_a.spines[["top", "right"]].set_visible(False)
 
-        ax_l2 = ax_l.twinx()
-        l2 = ax_l2.semilogy(x_idx, errs_tsit, "s--", color=CORAL, lw=2.4, ms=6.0, label="Global error")
-        ax_l2.set_ylabel("Global error (log)", fontsize=9.5, fontweight="bold", color=CORAL)
-        ax_l2.set_ylim(3e-10, 1e-1)
-        ax_l2.tick_params(axis="y", labelcolor=CORAL)
-        ax_l2.spines["top"].set_visible(False)
+        # (b) Speed/Precision Trade-off: Forward Time proportional to NFE
+        nfe_grid = np.array([8, 14, 35, 81], dtype=float)
+        rel_time = nfe_grid / nfe_grid[0]
+        ax_b.plot(nfe_grid, rel_time, "s-", color=TEAL, lw=2.4, ms=5.5)
+        ax_b.annotate("Relax tol at test time\nfor fast inference!",
+                      xy=(14, 14 / 8), xytext=(32, 3.0),
+                      arrowprops=dict(arrowstyle="->", color=TEAL, lw=1.4),
+                      fontsize=8.0, fontweight="bold", color=TEAL,
+                      bbox=dict(boxstyle="round,pad=0.2", fc=PAPER, ec=TEAL, lw=0.9))
+        ax_b.set_xlabel("Forward NFE", fontsize=8.4, fontweight="bold", color=INK)
+        ax_b.set_ylabel("Relative time", fontsize=8.8, fontweight="bold", color=INK)
+        ax_b.set_title("(b) Time Scales Linearly with NFE", fontsize=9.6, fontweight="bold", color=TEAL, pad=5)
+        ax_b.grid(True, ls=":", alpha=0.4)
+        ax_b.spines[["top", "right"]].set_visible(False)
 
-        lines = l1 + l2
-        labs = [ln.get_label() for ln in lines]
-        ax_l.legend(lines, labs, loc="upper center", frameon=True, facecolor=PAPER, edgecolor=GREY_P, fontsize=8.3)
-        ax_l.set_title("Lab 1 Link: Tolerance = Compute Budget", fontsize=10.3, fontweight="bold", color=BLUE_D, pad=8)
-
-        # Right: NFE growth during 2D ODE-Net training
+        # (c) Backward vs Forward NFE (v6 Correction!)
         if step >= 2:
-            ax_r.plot(clf["nfe_steps"], clf["nfe_values"], "o-", color=BLUE, lw=2.6, ms=6.5)
-            ax_r.fill_between(clf["nfe_steps"], 0, clf["nfe_values"], color=BLUE_P, alpha=0.35)
-            ax_r.set_ylim(0, 29)
-            ax_r.set_xlabel("Training iteration", fontsize=9.2, fontweight="bold", color=INK)
-            ax_r.set_ylabel("Forward NFE", fontsize=9.2, fontweight="bold", color=BLUE)
-            ax_r.set_title("ODE-Net NFE Rises as Dynamics Stiffen", fontsize=10.3, fontweight="bold", color=BLUE_D, pad=8)
-            ax_r.annotate("NFE climbs 3 -> 23\n(higher stiffness / $\\kappa$)",
-                          xy=(200, 21), xytext=(320, 7),
-                          arrowprops=dict(arrowstyle="->", color=CORAL, lw=1.6),
-                          fontsize=8.6, fontweight="bold", color=CORAL,
-                          bbox=dict(boxstyle="round,pad=0.25", fc=PAPER, ec=CORAL, lw=1.0))
-            ax_r.grid(True, ls=":", alpha=0.4)
-            ax_r.spines[["top", "right"]].set_visible(False)
+            cats = ["Paper v1-v5\n(bugged log)", "Paper v6\n(corrected)", "Our JAX x64\n(62 / 68)"]
+            ratios = [0.50, 0.80, bd["nfe_ratio_backward_forward"]]
+            cols = [GREY_L, TEAL, BLUE]
+            bars = ax_c.bar(range(3), ratios, color=cols, width=0.50, edgecolor=INK, lw=0.8)
+            ax_c.axhline(1.0, color=CORAL, ls="--", lw=1.3)
+            ax_c.text(2.42, 1.03, "1.0x", ha="right", fontsize=7.8, fontweight="bold", color=CORAL)
+            for b, v in zip(bars, ratios):
+                ax_c.text(b.get_x() + b.get_width() / 2, v + 0.03, f"{v:.2f}",
+                          ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=INK)
+            ax_c.set_xticks(range(3))
+            ax_c.set_xticklabels(cats, fontsize=7.8, fontweight="bold")
+            ax_c.set_ylim(0, 1.22)
+            ax_c.set_ylabel("Bwd / Fwd NFE", fontsize=8.8, fontweight="bold", color=INK)
+            ax_c.set_title("(c) Backward vs Forward NFE (v6 Erratum)", fontsize=9.4, fontweight="bold", color=CORAL, pad=5)
+            ax_c.grid(True, axis="y", ls=":", alpha=0.4)
+            ax_c.spines[["top", "right"]].set_visible(False)
         else:
-            ax_r.axis("off")
+            ax_c.axis("off")
 
+        # (d) Implicit Depth: NFE grows during training
         if step >= 3:
-            _card(ax_bot, 0.0, 0.04, 1.0, 0.92, fc=WASH, ec=TEAL, lw=1.4, r=0.05)
-            ax_bot.text(0.50, 0.72,
-                        rf"2D Classification: ODE-Net ({clf['odenet_params']} params, {clf['odenet_test_acc']*100:.1f}%) vs ResNet ({clf['resnet_params']} params, {clf['resnet_test_acc']*100:.1f}%)",
-                        ha="center", va="center", fontsize=8.4, fontweight="bold", color=INK, transform=ax_bot.transAxes)
-            ax_bot.text(0.50, 0.30,
-                        rf"v6 Erratum (Fig. 3c): bwd/fwd NFE $\approx 0.8$ (our x64 run: {bd['nfe_backward']}/{bd['nfe_forward']} = {bd['nfe_ratio_backward_forward']:.2f})",
-                        ha="center", va="center", fontsize=8.5, fontweight="bold", color=TEAL, transform=ax_bot.transAxes)
+            ax_d.plot(clf["nfe_steps"], clf["nfe_values"], "o-", color=VIOLET, lw=2.4, ms=5.5)
+            ax_d.fill_between(clf["nfe_steps"], 0, clf["nfe_values"], color=VIOLET, alpha=0.12)
+            ax_d.annotate("Implicit depth grows\nas dynamics get richer",
+                          xy=(200, 21), xytext=(330, 7),
+                          arrowprops=dict(arrowstyle="->", color=VIOLET, lw=1.4),
+                          fontsize=8.0, fontweight="bold", color=VIOLET,
+                          bbox=dict(boxstyle="round,pad=0.2", fc=PAPER, ec=VIOLET, lw=0.9))
+            ax_d.set_ylim(0, 29)
+            ax_d.set_xlabel("Training step", fontsize=8.4, fontweight="bold", color=INK)
+            ax_d.set_ylabel("Forward NFE", fontsize=8.8, fontweight="bold", color=INK)
+            ax_d.set_title("(d) Implicit Depth (NFE) Rises During Training", fontsize=9.4, fontweight="bold", color=VIOLET, pad=5)
+            ax_d.grid(True, ls=":", alpha=0.4)
+            ax_d.spines[["top", "right"]].set_visible(False)
+        else:
+            ax_d.axis("off")
 
         save_fig(fig, f"s11_nfe_{step}")
 
@@ -846,48 +849,69 @@ def build_a02_picard_solvers(m: dict) -> None:
 
 
 # =========================================================================
-# ANNEX A3 : Paper Table 1 (MNIST) & v6 Erratum
+# ANNEX A3 : Independent JAX x64 Verification of Algorithm 1
 # =========================================================================
 def build_a03_table1_erratum(m: dict) -> None:
-    bd = m["notebook_01"]["backward_drift"]
+    gc = m["notebook_01"]["gradient_checks"]
+    mem = m["notebook_01"]["memory"]
+    rel_rk4 = gc["alg1_vs_ad_rk4_rel"]
+    rel_dfx = gc["alg1_vs_ad_diffrax_rel"]
+    rel_fd = gc["alg1_vs_fd_rel"]
+    g_alg1 = gc["alg1_grad"]
+    g_rk4 = gc["ad_rk4_grad"]
+    g_dfx = gc["ad_diffrax_grad"]
+    g_fd = gc["fd_grad"]
+
     fig = plt.figure(figsize=(FIG_W, FIG_H), facecolor=PAPER)
-    ax = fig.add_axes([0.03, 0.04, 0.94, 0.90])
-    ax.axis("off")
+    ax_l = fig.add_axes([0.16, 0.17, 0.40, 0.70])
+    ax_r = fig.add_axes([0.60, 0.06, 0.38, 0.88])
+    ax_r.axis("off")
 
-    ax.text(0.50, 0.93, "Chen et al. (NeurIPS 2018): Table 1 (MNIST) & 2026 v6 Erratum",
-            ha="center", va="center", fontsize=11, fontweight="bold", color=BLUE_D, transform=ax.transAxes)
+    labels = ["vs RK4 AD\n(discrete)", "vs diffrax AD\n(adaptive)", "vs Finite Diff\n(central)"]
+    vals = [rel_rk4, rel_dfx, rel_fd]
+    cols = [BLUE, TEAL, AMBER]
+    y_pos = np.arange(len(labels))
+    bars = ax_l.barh(y_pos, vals, color=cols, height=0.52, edgecolor=INK, lw=0.9)
+    ax_l.set_xscale("log")
+    ax_l.set_xlim(1e-13, 1e-7)
+    ax_l.set_yticks(y_pos)
+    ax_l.set_yticklabels(labels, fontsize=9.2, fontweight="bold", color=INK)
+    ax_l.axvline(1e-8, color=CORAL, ls="--", lw=1.6)
+    ax_l.text(1.3e-8, 2.38, r"target $10^{-8}$", fontsize=8.5, fontweight="bold", color=CORAL)
+    for bar, v in zip(bars, vals):
+        ax_l.text(v * 1.45, bar.get_y() + bar.get_height() / 2,
+                  f"{v:.2e}", va="center", ha="left", fontsize=9.2, fontweight="bold", color=INK)
+    ax_l.set_xlabel(r"Relative error $\|\nabla_{\mathrm{Alg1}} - \nabla_{\mathrm{ref}}\| / \|\nabla_{\mathrm{ref}}\|$",
+                    fontsize=9.2, fontweight="bold", color=INK)
+    ax_l.set_title("Algorithm 1 Gradient Verification (x64)", fontsize=10.5, fontweight="bold", color=BLUE_D, pad=8)
+    ax_l.grid(True, axis="x", which="both", ls=":", alpha=0.45)
+    ax_l.spines[["top", "right"]].set_visible(False)
 
+    _card(ax_r, 0.02, 0.44, 0.96, 0.50, fc=WASH, ec=BLUE, lw=1.5, r=0.04)
+    ax_r.text(0.50, 0.87, r"Gradient $\nabla_\theta L$ at $\theta_0 = (0.6, -0.4, 0.3)$",
+              ha="center", va="center", fontsize=9.8, fontweight="bold", color=BLUE_D, transform=ax_r.transAxes)
     rows = [
-        ("Model", "Test Error", "Parameters", "Memory", "Time"),
-        ("1-Layer MLP", "1.60%", "0.24 M", "-", "-"),
-        ("ResNet", "0.41%", "0.60 M", r"$\mathcal{O}(L)$", r"$\mathcal{O}(L)$"),
-        ("RK-Net", "0.47%", "0.22 M", r"$\mathcal{O}(\tilde{L})$", r"$\mathcal{O}(\tilde{L})$"),
-        ("ODE-Net (Adjoint)", "0.42%", "0.22 M", r"$\mathcal{O}(1)$", r"$\mathcal{O}(\tilde{L})$"),
+        ("Algorithm 1", g_alg1, BLUE),
+        ("RK4 Autodiff", g_rk4, TEAL),
+        ("diffrax AD", g_dfx, VIOLET),
+        ("Finite Diff", g_fd, GREY),
     ]
-    xs = [0.05, 0.34, 0.52, 0.70, 0.86]
-    y = 0.79
-    for idx, row in enumerate(rows):
-        if idx == 0:
-            _card(ax, 0.02, y - 0.045, 0.96, 0.095, fc=BLUE_P, ec=BLUE, lw=1.2, r=0.02)
-        elif idx == 4:
-            _card(ax, 0.02, y - 0.045, 0.96, 0.095, fc="#E6F5F3", ec=TEAL, lw=1.3, r=0.02)
-        elif idx % 2 == 1:
-            ax.add_patch(mpatches.Rectangle((0.02, y - 0.045), 0.96, 0.095, fc=WASH, ec="none", transform=ax.transAxes))
-        for j, val in enumerate(row):
-            col = BLUE_D if idx == 0 else (TEAL if idx == 4 and j in (0, 3) else INK)
-            fw = "bold" if idx in (0, 4) else "normal"
-            ha = "left" if j == 0 else "center"
-            ax.text(xs[j], y, val, ha=ha, va="center", fontsize=10.0, fontweight=fw, color=col,
-                    transform=ax.transAxes)
-        y -= 0.115
+    for idx, (name, vec, col) in enumerate(rows):
+        y = 0.74 - idx * 0.085
+        ax_r.text(0.06, y, name, ha="left", va="center", fontsize=8.8, fontweight="bold",
+                  color=col, transform=ax_r.transAxes)
+        ax_r.text(0.94, y, f"[{vec[0]:+.6f}, {vec[1]:+.6f}, {vec[2]:+.6f}]",
+                  ha="right", va="center", fontsize=8.4, family="monospace", color=INK, transform=ax_r.transAxes)
 
-    _card(ax, 0.02, 0.04, 0.96, 0.19, fc="#FDF2F3", ec=CORAL, lw=1.4, r=0.03)
-    ax.text(0.05, 0.17, "arXiv v6 Correction (Oct 2026, Fig. 3c, Vanni et al. 2026):",
-            ha="left", va="center", fontsize=9.8, fontweight="bold", color=CORAL, transform=ax.transAxes)
-    ax.text(0.05, 0.09,
-            rf"Original paper claimed backward/forward NFE $\approx 0.5$; v6 corrects this to $\approx 0.8$. "
-            rf"Our verified JAX x64 run measures {bd['nfe_backward']}/{bd['nfe_forward']} = {bd['nfe_ratio_backward_forward']:.2f}.",
-            ha="left", va="center", fontsize=9.3, color=INK, transform=ax.transAxes)
+    _card(ax_r, 0.02, 0.06, 0.96, 0.32, fc="#E6F5F3", ec=TEAL, lw=1.6, r=0.04)
+    ax_r.text(0.50, 0.30, "Same Exact Gradient, Constant Memory",
+              ha="center", va="center", fontsize=10.2, fontweight="bold", color=TEAL, transform=ax_r.transAxes)
+    ax_r.text(0.50, 0.19,
+              r"At $L = 4096$:  Backprop $= 65{,}536\,\mathrm{B}$  vs  Adjoint $= 56\,\mathrm{B}$",
+              ha="center", va="center", fontsize=9.5, color=INK, transform=ax_r.transAxes)
+    ax_r.text(0.50, 0.10,
+              rf"Measured reduction: ${mem['ratio_at_last_L']:.0f}\times$ less activation RAM",
+              ha="center", va="center", fontsize=9.5, fontweight="bold", color=BLUE_D, transform=ax_r.transAxes)
 
     save_fig(fig, "a03_table1_erratum")
 

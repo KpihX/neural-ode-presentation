@@ -2,14 +2,14 @@
 kind: movie
 status: final
 movie: anim_adjoint_sweep
-formula: H = L + λᵀf  |  ȧ = −aᵀ ∂f/∂z  |  one augmented backward solve in O(1) memory
-caption: Forward trajectory, then reverse augmented adjoint sweep accumulating dL/dtheta in O(1) memory.
+formula: Forward: ODESolve(z(t₀), f, t₀, t₁, θ)  |  Backward: ODESolve(s₀, aug_dynamics, t₁, t₀, θ)  in O(1) memory
+caption: Forward trajectory t₀ -> t₁, then reverse augmented solve ODESolve(s₀, aug_dynamics, t₁, t₀, θ) in O(1) memory.
 ---
 
 # Forward Once, Backward Once
 
-> The blue dot goes from t0 to t1; the coral dot returns with the costate attached.
+> Watch the forward ODESolve discard activations, then the reverse augmented solve carry a(t) and accumulate ∂L/∂θ.
 
 ## Notes
 
-Watch the two phases of the loop. First the blue dot integrates the state forward and stores only the final value. Then the coral dot returns from t1 to t0, carrying the adjoint and accumulating the gradient contribution at each step. The right panel shows that accumulation growing while the retained memory stays flat at 56 bytes. Our JAX x64 check puts Algorithm 1 within 3.92e-12 relative error of differentiating an RK4 solver directly, so this is not an approximation trade-off. It is the same gradient with a different memory profile.
+Watch the two phases of Algorithm 1 in motion. First, the blue dot runs the forward call ODESolve(z(t0), f, t0, t1, theta) and keeps only the terminal state z(t1), discarding all intermediate states. Second, the coral dot runs the single reverse call ODESolve(s0, aug_dynamics, t1, t0, theta) from t1 back to t0, reconstructing z(t) on the fly while carrying the adjoint vector a(t) and accumulating the parameter gradient dL/dtheta. On the right, the gradient integral converges to the exact value while retained activation memory stays flat at O(1) instead of growing linearly with depth.

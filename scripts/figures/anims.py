@@ -210,7 +210,7 @@ def anim_adjoint_sweep(m: dict) -> None:
 
         # Left panel: State trajectory + live adjoint vector
         if phase == "fwd":
-            ax_l.plot(ts[: idx + 1], z_traj[: idx + 1], color=BLUE, lw=2.8, label=r"Forward $\mathbf{z}(t)$ ($t_0 \to t_1$)")
+            ax_l.plot(ts[: idx + 1], z_traj[: idx + 1], color=BLUE, lw=2.8, label=r"$\mathrm{ODESolve}(\mathbf{z}(t_0), f, t_0, t_1, \theta)$")
             ax_l.scatter([ts[idx]], [z_traj[idx]], color=BLUE, s=95, zorder=6, edgecolors=INK, lw=1.0)
             phase_txt = r"Phase 1 (Forward $t_0 \to t_1$): compute $\mathbf{z}(t_1)$, discard activations!"
             phase_col = BLUE
@@ -219,10 +219,9 @@ def anim_adjoint_sweep(m: dict) -> None:
             t_g = np.array([T])
         else:
             b_idx = n_t - 1 - idx
-            ax_l.plot(ts, z_traj, color=GREY_L, lw=1.8, ls=":", label=r"Forward trace (not stored)")
-            ax_l.plot(ts[b_idx:], z_traj[b_idx:], color=CORAL, lw=3.0, label=r"Augmented backward $[\mathbf{z}, \mathbf{a}, \partial_\theta\mathcal{L}]$")
+            ax_l.plot(ts, z_traj, color=GREY_L, lw=1.8, ls=":", label="Forward trace (not stored)")
+            ax_l.plot(ts[b_idx:], z_traj[b_idx:], color=CORAL, lw=3.0, label=r"$\mathrm{ODESolve}(s_0, \mathrm{aug\_dynamics}, t_1, t_0, \theta)$")
             ax_l.scatter([ts[b_idx]], [z_traj[b_idx]], color=CORAL, s=100, zorder=6, edgecolors=INK, lw=1.0)
-            # Draw live costate arrow a(t) attached to moving point
             ax_l.annotate(
                 "", xy=(ts[b_idx], z_traj[b_idx] + 0.55 * a_vals[b_idx]),
                 xytext=(ts[b_idx], z_traj[b_idx]),
@@ -230,7 +229,7 @@ def anim_adjoint_sweep(m: dict) -> None:
             )
             ax_l.text(min(ts[b_idx] + 0.10, 2.55), z_traj[b_idx] + 0.32 * a_vals[b_idx],
                       r"$\mathbf{a}(t)$", fontsize=11, fontweight="bold", color=TEAL)
-            phase_txt = r"Phase 2 (Backward $t_1 \to t_0$): integrate costate $\dot{\mathbf{a}} = -\mathbf{a}^\top \partial_{\mathbf{z}} f$"
+            phase_txt = r"Phase 2 (Backward $t_1 \to t_0$): $\mathrm{aug\_dynamics}$ carries $\mathbf{a}(t)$ & $\partial L/\partial\theta$"
             phase_col = CORAL
             ram_bp = 65.5
             g_prog = cum_rev[: idx + 1]
