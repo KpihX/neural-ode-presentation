@@ -1,34 +1,34 @@
 ---
 kind: columns
 status: final
-outcome: Depth = Time, Backprop = Pontryagin Costate
+outcome: One Continuous Principle (dz/dt = f(z, t, θ)) Bridges All Three Gaps
 ---
 
-# One Paper, Three Parts, One Mathematical Spine
+# State of the Art, Discrete Gaps & Roadmap
 
-> Click through the three owned parts, then the result that ties them together.
+> Discrete deep architectures hit three structural walls; Chen et al. (2018) unify all three in continuous time.
 
-## Part I · ODE-Net and Adjoint {blue}
+## Deep Networks · Part I {blue}
 
-**Ivann KAMDEM POUOKAM**
-ResNet to ODE, costate bridge, verified gradients.
+**SOTA:** ResNets stack hₜ₊₁ = hₜ + f(hₜ, θₜ).
+**Gap:** O(L) memory, fixed Δt = 1, rigid depth.
 
-The continuous limit of a residual network, the adjoint as a costate, and an O(1) memory backward solve.
+**Part I (Ivann):** ODE-Net, Adjoint in O(1) RAM, Lab 2 & our pH-ODE.
 
-## Part II · Continuous Normalizing Flows {teal}
+## Generative Models · Part II {teal}
 
-**Hamed Sare**
-Liouville transport and FFJORD.
+**SOTA:** Normalizing Flows compose bijections.
+**Gap:** O(D³) Jacobian determinant bottleneck.
 
-Instantaneous change of variables replaces a stack of discrete flows by a learned vector field.
+**Part II (Hamed):** Continuous Normalizing Flows, O(D) trace & FFJORD.
 
-## Part III · Latent ODEs {violet}
+## Sequential Models · Part III {violet}
 
-**Hamza Guelzim**
-Irregular sampling and latent trajectories.
+**SOTA:** RNNs / GRUs run on fixed ticks.
+**Gap:** Fail on irregularly sampled data.
 
-A recurrent encoder plus an ODE decoder handles observations that do not land on a regular grid.
+**Part III (Hamza):** Latent ODEs with RNN encoder & ODE decoder.
 
 ## Notes
 
-Here is the full arc. Click one: Part I is mine, and it is where the course's optimal-control bridge lives. Click two: Hamed takes continuous normalizing flows, where the log-density evolves by the instantaneous change of variables formula. Click three: Hamza takes latent ODEs, designed for irregularly sampled data. Click four: the common object is the flow of a learned vector field, and its gradient is computed by the same costate mathematics Professor Matin developed in the optimal-control lectures. We close with a single sentence that stays on screen through questions.
+Before diving into Part I, here is the state of the art, the three discrete gaps that motivate the entire paper, and our team roadmap. Click 1: in supervised deep learning, ResNets stack discrete residual blocks h_{t+1} = h_t + f(h_t). They hit an O(L) memory wall and freeze depth L in advance. Part I, my part, replaces those blocks by an ODE-Net trained with the adjoint method in O(1) memory, then benchmarks and improves it on Course Lab 2. Click 2: in generative modeling, discrete Normalizing Flows pay an O(D^3) Jacobian determinant cost. Part II, Hamed's part, moves to Continuous Normalizing Flows where the determinant simplifies to an O(D) trace. Click 3: in sequential modeling, RNNs assume a uniform time grid and struggle with irregular observations. Part III, Hamza's part, introduces Latent ODEs for arbitrary time stamps. Click 4: all three parts share one continuous principle, dz/dt = f(z, t, theta), which unifies the whole paper.

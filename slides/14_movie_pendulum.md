@@ -2,14 +2,14 @@
 kind: movie
 status: final
 movie: anim_pendulum_rollout
-formula: θ̈ + 0.1θ̇ + 9.81 sin θ = 0, Δt = 0.05 s  |  1x RMSE: 0.334 discrete vs 0.420 continuous
-caption: Ground truth, discrete NN, and continuous Neural ODE rollouts with the phase portrait.
+formula: Large-angle rollout (θ₀ = 2.2 rad): Truth (RK4)  |  Lab 2 Discrete NN  |  Chen et al. ODE  |  Our pH-ODE (68 params)
+caption: Real JAX x64 trajectories from Notebook 02: live swinging pendulum, angle θ(t), and mechanical energy E(t).
 ---
 
-# Same Pendulum, Three Trajectories
+# Seeing the 3-Way Gap in Motion
 
-> The cursor sweeps through the rollout; the phase portrait shows where each model drifts.
+> Watch Lab 2 and vanilla Neural ODE drift in phase and invent energy, while our pH-ODE tracks truth and E(t) exactly.
 
 ## Notes
 
-The dark line is the ground truth generated with the course's pendulum physics. The blue line is the discrete one-step network from Lab 2, and the coral line is the continuous neural ODE. On the right, the phase portrait shows the same three trajectories in angle and angular velocity. The honest reading is that the blue line hugs the truth slightly better on this uniform grid, while the coral line pays many solver evaluations to follow the same dynamics. This movie is the visual version of the previous slide's numbers, and it loops so you can watch the drift accumulate.
+This looping animation plots the actual verified JAX x64 rollout from Notebook 02 starting at a large swing of 2.2 radians. On the left, the four pendulum rods swing live. In the middle, the angle trajectory shows Lab 2's discrete network and Chen et al.'s unconstrained Neural ODE drifting out of phase while our 68-parameter pH-ODE stays locked onto the black ground-truth curve. On the right, the mechanical energy E(t) makes the physics visible: both black-box baselines oscillate and create forbidden energy, whereas our Port-Hamiltonian ODE decays monotonically right on top of the true physical energy curve.

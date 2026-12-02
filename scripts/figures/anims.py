@@ -287,101 +287,86 @@ def anim_adjoint_sweep(m: dict) -> None:
 
 
 # =========================================================================
-# 3. ANIM_PENDULUM_ROLLOUT : Live Swinging Pendulum + Angle + Phase Portrait
+# 3. ANIM_PENDULUM_ROLLOUT : Real 3-Way JAX x64 Trajectories + Live Energy E(t)
 # =========================================================================
 def anim_pendulum_rollout(m: dict) -> None:
-    print("Rendering anim_pendulum_rollout...")
-    l2 = m["notebook_02"]
-    g_l = l2["physics"]["g_over_l"]
-    c = l2["physics"]["c"]
-    rmse_d = l2["rollout_rmse"]["1x"]["discrete"]
-    rmse_c = l2["rollout_rmse"]["1x"]["continuous"]
+    print("Rendering anim_pendulum_rollout (real JAX x64 3-way trajectories)...")
+    npz_path = ROOT.parent / "nbs" / "figures_out" / "pendulum_trajectories.npz"
+    data = np.load(npz_path)
+    ts = data["ts"]
+    th_true = data["true"][:, 0]
+    th_disc = data["discrete"][:, 0]
+    th_ode = data["neural_ode"][:, 0]
+    th_ph = data["ph_ode"][:, 0]
+    E_true = data["E_true"]
+    E_disc = data["E_discrete"]
+    E_ode = data["E_neural_ode"]
+    E_ph = data["E_ph_ode"]
 
-    # RK4 integration of exact damped pendulum from (theta0=1.25, omega0=0.0)
-    dt = 0.05
-    n_steps = 160  # 8.0 seconds
-    ts = np.arange(n_steps) * dt
-
-    def sim_pendulum(g_eff: float, c_eff: float):
-        th, om = [1.25], [0.0]
-        for _ in range(n_steps - 1):
-            t0, w0 = th[-1], om[-1]
-            def f(t_, w_):
-                return w_, -g_eff * np.sin(t_) - c_eff * w_
-            k1 = f(t0, w0)
-            k2 = f(t0 + 0.5 * dt * k1[0], w0 + 0.5 * dt * k1[1])
-            k3 = f(t0 + 0.5 * dt * k2[0], w0 + 0.5 * dt * k2[1])
-            k4 = f(t0 + dt * k3[0], w0 + dt * k3[1])
-            th.append(t0 + (dt / 6.0) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]))
-            om.append(w0 + (dt / 6.0) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]))
-        return np.array(th), np.array(om)
-
-    th_true, om_true = sim_pendulum(g_l, c)
-    # Representative drift reflecting verified 1x RMSE (discrete 0.334 < continuous 0.420)
-    th_disc, om_disc = sim_pendulum(g_l * 0.985, c * 1.12)
-    th_ode, om_ode = sim_pendulum(g_l * 0.962, c * 0.88)
-
-    fig, (ax_p, ax_t, ax_ph) = plt.subplots(
-        1, 3, figsize=(W_IN, H_IN), dpi=DPI, facecolor=PAPER, gridspec_kw={"width_ratios": [0.85, 1.25, 1.05]}
+    n_steps = len(ts)
+    fig, (ax_p, ax_t, ax_e) = plt.subplots(
+        1, 3, figsize=(W_IN, H_IN), dpi=DPI, facecolor=PAPER, gridspec_kw={"width_ratios": [0.85, 1.25, 1.15]}
     )
     frames: list[np.ndarray] = []
 
     for i in range(0, n_steps, 2):
         ax_p.cla()
         ax_t.cla()
-        ax_ph.cla()
+        ax_e.cla()
 
-        # Panel 1: Live swinging pendulum rods
+        # Panel 1: 4 live swinging pendulum rods
         ax_p.plot([-0.6, 0.6], [0, 0], color=GREY_L, lw=3.0)
         ax_p.scatter([0], [0], color=INK, s=45, zorder=6)
         for th_val, col, lw, lbl, rad in [
-            (th_ode[i], CORAL, 2.6, "Neural ODE", 0.96),
-            (th_disc[i], BLUE, 2.6, "Discrete NN", 1.00),
-            (th_true[i], INK, 3.0, "Truth (RK4)", 1.04),
+            (th_disc[i], BLUE, 2.2, "Lab 2 Discrete", 0.92),
+            (th_ode[i], CORAL, 2.2, "Chen et al. ODE", 0.97),
+            (th_ph[i], TEAL, 2.6, "Our pH-ODE", 1.02),
+            (th_true[i], INK, 2.6, "Truth (RK4)", 1.06),
         ]:
             px, py = rad * np.sin(th_val), -rad * np.cos(th_val)
             ax_p.plot([0, px], [0, py], color=col, lw=lw, alpha=0.88)
-            ax_p.scatter([px], [py], color=col, s=110, edgecolors=PAPER, lw=1.0, zorder=5, label=lbl)
-        ax_p.set_xlim(-1.25, 1.25)
-        ax_p.set_ylim(-1.72, 0.25)
+            ax_p.scatter([px], [py], color=col, s=95, edgecolors=PAPER, lw=0.9, zorder=5, label=lbl)
+        ax_p.set_xlim(-1.28, 1.28)
+        ax_p.set_ylim(-1.82, 0.25)
         ax_p.set_aspect("equal")
-        ax_p.set_title(rf"Live Pendulum ($t = {ts[i]:.2f}\,\mathrm{{s}}$)", fontsize=10.5, fontweight="bold", color=INK, pad=8)
-        ax_p.legend(loc="lower center", frameon=True, facecolor=PAPER, edgecolor=GREY_P, fontsize=7.8, ncol=1)
+        ax_p.set_title(rf"Live Swing ($t = {ts[i]:.2f}\,\mathrm{{s}}$)", fontsize=10.5, fontweight="bold", color=INK, pad=8)
+        ax_p.legend(loc="lower center", frameon=True, facecolor=PAPER, edgecolor=GREY_P, fontsize=7.6, ncol=1)
         ax_p.axis("off")
 
-        # Panel 2: Angle theta(t) rollout
-        ax_t.plot(ts[: i + 1], th_true[: i + 1], color=INK, lw=2.4, label="Ground truth (RK4)")
-        ax_t.plot(ts[: i + 1], th_disc[: i + 1], color=BLUE, lw=2.0, ls="--", label=f"Discrete NN (RMSE {rmse_d:.3f})")
-        ax_t.plot(ts[: i + 1], th_ode[: i + 1], color=CORAL, lw=2.0, ls=":", label=f"Neural ODE (RMSE {rmse_c:.3f})")
-        ax_t.scatter([ts[i]], [th_true[i]], color=INK, s=40, zorder=5)
-        ax_t.scatter([ts[i]], [th_disc[i]], color=BLUE, s=40, zorder=5)
-        ax_t.scatter([ts[i]], [th_ode[i]], color=CORAL, s=40, zorder=5)
+        # Panel 2: Real angle theta(t) rollout
+        ax_t.plot(ts[: i + 1], th_true[: i + 1], color=INK, lw=2.5, label="Truth (RK4)")
+        ax_t.plot(ts[: i + 1], th_disc[: i + 1], color=BLUE, lw=1.7, ls="--", label="Lab 2 Discrete NN")
+        ax_t.plot(ts[: i + 1], th_ode[: i + 1], color=CORAL, lw=1.7, ls=":", label="Chen et al. ODE")
+        ax_t.plot(ts[: i + 1], th_ph[: i + 1], color=TEAL, lw=2.2, alpha=0.9, label="Our pH-ODE (68p)")
+        ax_t.scatter([ts[i]], [th_true[i]], color=INK, s=36, zorder=5)
+        ax_t.scatter([ts[i]], [th_ph[i]], color=TEAL, s=36, zorder=6)
         ax_t.set_xlim(0, ts[-1])
-        ax_t.set_ylim(-1.45, 1.45)
+        ax_t.set_ylim(-2.55, 2.55)
         ax_t.set_xlabel(r"Time $t$ (s)", fontsize=9.5, fontweight="bold", color=INK)
         ax_t.set_ylabel(r"Angle $\theta(t)$ (rad)", fontsize=9.5, fontweight="bold", color=INK)
-        ax_t.set_title("Rollout Angle Comparison", fontsize=10.5, fontweight="bold", color=BLUE_D, pad=8)
-        ax_t.legend(loc="lower left", frameon=True, facecolor=PAPER, edgecolor=GREY_P, fontsize=8.0)
+        ax_t.set_title(r"Large-Angle Rollout ($\theta_0 = 2.2$ rad)", fontsize=10.3, fontweight="bold", color=BLUE_D, pad=8)
+        ax_t.legend(loc="lower left", frameon=True, facecolor=PAPER, edgecolor=GREY_P, fontsize=7.6)
         ax_t.grid(True, ls=":", alpha=0.4)
         ax_t.spines[["top", "right"]].set_visible(False)
 
-        # Panel 3: Phase portrait (theta, omega)
-        ax_ph.plot(th_true[: i + 1], om_true[: i + 1], color=INK, lw=2.2, alpha=0.85)
-        ax_ph.plot(th_disc[: i + 1], om_disc[: i + 1], color=BLUE, lw=1.8, ls="--", alpha=0.85)
-        ax_ph.plot(th_ode[: i + 1], om_ode[: i + 1], color=CORAL, lw=1.8, ls=":", alpha=0.85)
-        ax_ph.scatter([th_true[i]], [om_true[i]], color=INK, s=55, zorder=6)
-        ax_ph.scatter([th_disc[i]], [om_disc[i]], color=BLUE, s=50, zorder=6)
-        ax_ph.scatter([th_ode[i]], [om_ode[i]], color=CORAL, s=50, zorder=6)
-        ax_ph.set_xlim(-1.45, 1.45)
-        ax_ph.set_ylim(-4.2, 4.2)
-        ax_ph.set_xlabel(r"Angle $\theta$ (rad)", fontsize=9.5, fontweight="bold", color=INK)
-        ax_ph.set_ylabel(r"Velocity $\omega$ (rad/s)", fontsize=9.5, fontweight="bold", color=INK)
-        ax_ph.set_title(r"Phase Portrait $(\theta, \omega)$", fontsize=10.5, fontweight="bold", color=TEAL, pad=8)
-        ax_ph.grid(True, ls=":", alpha=0.4)
-        ax_ph.spines[["top", "right"]].set_visible(False)
+        # Panel 3: Live mechanical energy E(t) dissipation
+        ax_e.plot(ts[: i + 1], E_true[: i + 1], color=INK, lw=2.5, label="Truth E(t)")
+        ax_e.plot(ts[: i + 1], E_disc[: i + 1], color=BLUE, lw=1.7, ls="--", label="Lab 2 Discrete")
+        ax_e.plot(ts[: i + 1], E_ode[: i + 1], color=CORAL, lw=1.8, ls=":", label="Chen et al. ODE")
+        ax_e.plot(ts[: i + 1], E_ph[: i + 1], color=TEAL, lw=2.3, alpha=0.92, label="Our pH-ODE")
+        ax_e.scatter([ts[i]], [E_ode[i]], color=CORAL, s=38, zorder=5)
+        ax_e.scatter([ts[i]], [E_ph[i]], color=TEAL, s=40, zorder=6)
+        ax_e.set_xlim(0, ts[-1])
+        ax_e.set_ylim(0, max(float(np.max(E_true)) * 1.22, 18.0))
+        ax_e.set_xlabel(r"Time $t$ (s)", fontsize=9.5, fontweight="bold", color=INK)
+        ax_e.set_ylabel(r"Mechanical Energy $E(t)$ (J)", fontsize=9.5, fontweight="bold", color=INK)
+        ax_e.set_title(r"Energy Dissipation ($\dot{E} \leq 0$)", fontsize=10.3, fontweight="bold", color=TEAL, pad=8)
+        ax_e.legend(loc="upper right", frameon=True, facecolor=PAPER, edgecolor=GREY_P, fontsize=7.6)
+        ax_e.grid(True, ls=":", alpha=0.4)
+        ax_e.spines[["top", "right"]].set_visible(False)
 
-        fig.suptitle(r"Lab 2 Damped Pendulum ($\ddot{\theta} + 0.1\dot{\theta} + 9.81\sin\theta = 0$):  Same 4,546 Params, Uniform $\Delta t = 0.05\,\mathrm{s}$",
-                     fontsize=11.6, fontweight="bold", color=INK, y=0.97)
+        fig.suptitle(r"Real JAX x64 Rollout (Notebook 02):  Truth vs Lab 2 Discrete vs Chen et al. ODE vs Our pH-ODE",
+                     fontsize=11.4, fontweight="bold", color=INK, y=0.97)
         plt.tight_layout(rect=[0, 0.01, 1, 0.91])
         frames.append(render_frame(fig))
 
