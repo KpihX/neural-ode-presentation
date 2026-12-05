@@ -1001,6 +1001,10 @@ ALL_BUILDERS = [
     ("a05_team_sources", build_a05_team_sources),
 ]
 
+# Part II (Hamed Sare): builders live in part2_cnf_figs.py
+from part2_cnf_figs import PART2_BUILDERS  # noqa: E402
+ALL_BUILDERS += PART2_BUILDERS
+
 FIGURE_KEYS = (
     "s04_chasm_1", "s04_chasm_2", "s04_chasm_3",
     "s05_resnet_1", "s05_resnet_2", "s05_resnet_3",
@@ -1015,6 +1019,15 @@ FIGURE_KEYS = (
     "a03_table1_erratum",
     "a04_lab2_metrics",
     "a05_team_sources",
+    # Part II (Hamed Sare), built in part2_cnf_figs.py
+    "s16b_det_1", "s16b_det_2", "s16b_det_3",
+    "s16c_thm_1", "s16c_thm_2", "s16c_thm_3",
+    "s16d_code_1", "s16d_code_2", "s16d_code_3",
+    "s16e_costate_1", "s16e_costate_2", "s16e_costate_3",
+    "s16f_moons_1", "s16f_moons_2", "s16f_moons_3",
+    "s16h_width_1", "s16h_width_2", "s16h_width_3",
+    "s16i_cost_1", "s16i_cost_2", "s16i_cost_3",
+    "a06_cnf_checks",
 )
 
 

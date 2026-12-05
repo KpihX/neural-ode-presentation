@@ -42,6 +42,7 @@ METRICS_PATH = ROOT.parent / "nbs" / "figures_out" / "metrics.json"
 MOVIE_KEYS = (
     "anim_adjoint_sweep",
     "anim_pendulum_rollout",
+    "anim_cnf_transport",
 )
 
 
@@ -379,6 +380,8 @@ def build_all() -> None:
     metrics = load_metrics()
     anim_adjoint_sweep(metrics)
     anim_pendulum_rollout(metrics)
+    from part2_cnf_figs import anim_cnf_transport  # Part II (Hamed Sare)
+    anim_cnf_transport(metrics, save_movie, W_IN=W_IN, H_IN=H_IN, DPI=DPI)
 
 
 if __name__ == "__main__":
