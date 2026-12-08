@@ -51,6 +51,7 @@ FIGURE_KEYS_PART2 = (
     "s16f_moons_1", "s16f_moons_2", "s16f_moons_3",
     "s16h_width_1", "s16h_width_2", "s16h_width_3",
     "s16i_cost_1", "s16i_cost_2", "s16i_cost_3",
+    "s16j_kin_1", "s16j_kin_2", "s16j_kin_3",
     "a06_cnf_checks",
 )
 
@@ -601,3 +602,66 @@ def _rk4_segment(p: dict, z: np.ndarray, t0: float, t1: float, n: int = 3):
         z = z + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
         t += dt
     return z, None
+
+
+# =========================================================================
+# S16j : our improvement, kinetic-energy regularization (notebook 03d)
+# =========================================================================
+def build_s16j_kinetic(m: dict) -> None:
+    d = m["notebook_03d"]
+    lams = d["lambdas"]
+    runs = {str(l): d["runs"][str(l)] for l in lams}
+    best = "0.05"
+    cols = {"0.0": CORAL, "0.01": AMBER, "0.05": TEAL, "0.2": BLUE}
+    rng = np.random.default_rng(6)
+    z0 = rng.normal(size=(120, 2))
+    trajs = {}
+    for key, fname in (("0.0", "03_params_cnf_M64.npz"), (best, "03_params_cnf_M64_kin.npz")):
+        out = _rk4(load_params(fname), z0, 0.0, 1.0, 60, save=True)
+        trajs[key] = np.stack([s[1] for s in out])
+    for step in (1, 2, 3):
+        fig = plt.figure(figsize=(FIG_W, FIG_H), facecolor=PAPER)
+        _panel(fig, [0.01, 0.5, 0.49, 0.48], "1. From terminal cost to a Bolza problem",
+               [(r"$\min_\theta\; \mathbb{E}_x[-\log q_\theta(x) + \lambda \int_0^1 \|f_\theta(z,t)\|^2 dt]$", {"fs": 10.5}),
+                r"running cost $\Rightarrow$ $H = a^\top F - \lambda\|f\|^2$ (Pontryagin)",
+                r"optimum = least-motion transport (Benamou-Brenier)",
+                ("straight, constant-speed paths: few solver steps", {"col": TEAL, "fw": "bold"})],
+               fc=TEAL_P, ec=TEAL, fs=8.8, y0=0.68, dy=0.17)
+        if step >= 2:
+            ax = fig.add_axes([0.58, 0.6, 0.39, 0.3])
+            for l in lams:
+                r = runs[str(l)]
+                ax.plot(r["iters"], r["solver_steps_curve"], color=cols[str(l)], lw=1.8, label=rf"$\lambda = {l}$")
+            ax.set_xlabel("training iteration", fontsize=8)
+            ax.set_ylabel("Dopri5 steps", fontsize=8)
+            ax.legend(fontsize=7, ncol=2, frameon=False, loc="upper left")
+            _axes_style(ax, "Solver steps during training")
+        else:
+            _ghost(fig, [0.53, 0.5, 0.46, 0.48], "Fix the cost of continuity\n(3 to 16 solver steps)\nwith a running cost.")
+        if step >= 3:
+            for j, (key, title) in enumerate((("0.0", r"$\lambda = 0$"), (best, rf"$\lambda = {best}$"))):
+                ax = fig.add_axes([0.02 + j * 0.22, 0.03, 0.2, 0.42])
+                tr = trajs[key]
+                for i in range(tr.shape[1]):
+                    ax.plot(tr[:, i, 0], tr[:, i, 1], color=cols[key], lw=0.6, alpha=0.7)
+                ax.scatter(tr[-1, :, 0], tr[-1, :, 1], s=1.5, c=INK, zorder=3)
+                _square(ax, f"{title}: path / displacement {runs[key]['straightness']:.2f}", cols[key])
+                ax.title.set_fontsize(8)
+            rows = [("lambda", "test NLL", "steps", "kinetic", "path ratio")] + [
+                (str(l), f"{runs[str(l)]['test_nll']:.3f}", f"{runs[str(l)]['solver_steps_last']}",
+                 f"{runs[str(l)]['kinetic']:.2f}", f"{runs[str(l)]['straightness']:.2f}") for l in lams]
+            ax_t = fig.add_axes([0.47, 0.03, 0.52, 0.42])
+            ax_t.axis("off")
+            for i, row in enumerate(rows):
+                y = 0.9 - i * 0.18
+                if i == 0:
+                    _card(ax_t, 0.0, y - 0.07, 1.0, 0.14, fc=BLUE_P, ec=BLUE, lw=1.0, r=0.02)
+                elif row[0] == best:
+                    _card(ax_t, 0.0, y - 0.07, 1.0, 0.14, fc=TEAL_P, ec=TEAL, lw=1.0, r=0.02)
+                for txt, x in zip(row, (0.04, 0.24, 0.46, 0.63, 0.82)):
+                    ax_t.text(x, y, txt, fontsize=8.6, va="center", fontweight="bold" if i == 0 or row[0] == best else "normal",
+                              color=BLUE_D if i == 0 else INK, transform=ax_t.transAxes)
+        save_fig(fig, f"s16j_kin_{step}")
+
+
+PART2_BUILDERS.append(("s16j_kin", build_s16j_kinetic))

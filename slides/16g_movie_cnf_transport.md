@@ -12,4 +12,4 @@ caption: Recomputed from the trained parameters of notebook 03b: 3,000 forward s
 
 ## Notes
 
-This loop is our trained CNF in motion. On the left, three thousand Gaussian samples follow the learned ODE from time 0 to time 1, coloured by where they end up. On the right, the density at each intermediate time, computed exactly from Theorem 1 by integrating the trace backward from each grid point. The Gaussian first splits into two groups, then each group is bent into a moon, and the density sharpens into two thin arcs. No layer, no determinant: one vector field, integrated in time.
+Here is the trained flow in motion. On the left, samples follow the learned ODE; on the right, the density at each time, computed exactly with Theorem 1. Watch the Gaussian split into two groups, then each group bend into a moon, while the density sharpens into two thin arcs. No layer, no determinant: one vector field, integrated in time.

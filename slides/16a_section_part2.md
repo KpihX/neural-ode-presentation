@@ -10,4 +10,4 @@ number: II
 
 ## Notes
 
-Part II applies the same continuous-depth idea to generative modelling, Section 4 of the paper. Four moves again. First, the determinant wall that limits discrete normalizing flows. Second, Theorem 1, which turns that determinant into a trace. Third, the course bridge: training a flow is an optimal control problem whose adjoint is the Pontryagin costate. Fourth, our own JAX experiments on two moons, a width-versus-depth study, and what continuity costs.
+Part II applies continuous depth to generative modelling, Section 4 of the paper. The plan: the determinant wall of discrete flows, Theorem 1 that turns it into a trace, the optimal control reading of training, our experiments on two moons, and our own improvement.

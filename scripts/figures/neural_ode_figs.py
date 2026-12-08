@@ -1124,6 +1124,7 @@ FIGURE_KEYS = (
     "s16f_moons_1", "s16f_moons_2", "s16f_moons_3",
     "s16h_width_1", "s16h_width_2", "s16h_width_3",
     "s16i_cost_1", "s16i_cost_2", "s16i_cost_3",
+    "s16j_kin_1", "s16j_kin_2", "s16j_kin_3",
     "a06_cnf_checks",
 )
 
