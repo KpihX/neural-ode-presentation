@@ -603,53 +603,56 @@ def build_s12_stiff(m: dict) -> None:
         ax = fig.add_axes([0.01, 0.02, 0.98, 0.96])
         ax.axis("off")
 
-        # Step 1: Why Vanilla MLP fails -> Structure the Vector Field
-        _card(ax, 0.015, 0.64, 0.45, 0.33, fc="#FDF2F3", ec=CORAL, lw=1.5, r=0.03)
+        # Step 1: Why Vanilla MLP fails -> Structure the Vector Field (Enlarged Left Card)
+        _card(ax, 0.015, 0.28, 0.45, 0.69, fc="#FDF2F3", ec=CORAL, lw=1.6, r=0.03)
         ax.text(0.035, 0.92, "1. Why Vanilla Neural ODE Drifts", ha="left", va="center",
-                fontsize=10.0, fontweight="bold", color=CORAL, transform=ax.transAxes)
-        ax.text(0.24, 0.80, r"Free MLP:  $\dot{\mathbf{x}} = N_\theta(\mathbf{x})$  (2,594 params)",
-                ha="center", va="center", fontsize=9.8, color=INK, transform=ax.transAxes)
-        ax.text(0.24, 0.695, "No energy law, no damping sign, no S^1 periodicity",
-                ha="center", va="center", fontsize=8.8, color=GREY, transform=ax.transAxes)
+                fontsize=10.4, fontweight="bold", color=CORAL, transform=ax.transAxes)
+
+        _card(ax, 0.035, 0.67, 0.41, 0.19, fc=PAPER, ec=CORAL, lw=1.2, r=0.025)
+        ax.text(0.24, 0.79, r"Free MLP:  $\dot{\mathbf{x}} = N_\theta(\mathbf{x})$",
+                ha="center", va="center", fontsize=11.5, color=INK, transform=ax.transAxes)
+        ax.text(0.24, 0.71, "2,594 unconstrained parameters",
+                ha="center", va="center", fontsize=9.2, color=GREY, transform=ax.transAxes)
+
+        ax.text(0.045, 0.56, "•  No energy conservation law", ha="left", va="center",
+                fontsize=9.6, color=INK, transform=ax.transAxes)
+        ax.text(0.045, 0.47, "•  No damping sign guarantee (can invent energy)", ha="left", va="center",
+                fontsize=9.6, color=INK, transform=ax.transAxes)
+        ax.text(0.045, 0.38, r"•  No $\mathbb{S}^1$ angle periodicity (fails OOD)", ha="left", va="center",
+                fontsize=9.6, color=INK, transform=ax.transAxes)
 
         # Step 2: Port-Hamiltonian Equation & 1-line Passivity Proof (Right)
         if step >= 2:
-            ax.annotate("", xy=(0.515, 0.80), xytext=(0.472, 0.80),
+            ax.annotate("", xy=(0.515, 0.625), xytext=(0.472, 0.625),
                         xycoords=ax.transAxes, textcoords=ax.transAxes,
-                        arrowprops=dict(arrowstyle="->", color=TEAL, lw=2.6))
+                        arrowprops=dict(arrowstyle="->", color=TEAL, lw=2.8))
 
             _card(ax, 0.52, 0.28, 0.465, 0.69, fc="#E6F5F3", ec=TEAL, lw=1.8, r=0.03)
-            ax.text(0.54, 0.92, "2. Dissipative Port-Hamiltonian ODE (pH-ODE)", ha="left", va="center",
+            ax.text(0.54, 0.925, "2. Dissipative Port-Hamiltonian ODE (pH-ODE)", ha="left", va="center",
                     fontsize=10.2, fontweight="bold", color=TEAL, transform=ax.transAxes)
+            ax.text(0.54, 0.875, "Adapted from Dissipative SymODEN (Zhong, Dey & Chakraborty, ICLR 2020)",
+                    ha="left", va="center", fontsize=8.3, style="italic", color=BLUE_D, transform=ax.transAxes)
 
-            _card(ax, 0.54, 0.67, 0.425, 0.20, fc=PAPER, ec=TEAL, lw=1.2, r=0.025)
-            ax.text(0.752, 0.805,
+            _card(ax, 0.54, 0.64, 0.425, 0.20, fc=PAPER, ec=TEAL, lw=1.2, r=0.025)
+            ax.text(0.752, 0.775,
                     r"$\dot{\mathbf{x}} = (J - R_\theta)\,\nabla H_\theta(\mathbf{x})$",
                     ha="center", va="center", fontsize=12.5, color=INK, transform=ax.transAxes)
-            ax.text(0.752, 0.715,
+            ax.text(0.752, 0.685,
                     r"$J^\top = -J$ (skew-symmetric),   $R_\theta = \mathrm{diag}(0, r_\theta) \succeq 0$",
                     ha="center", va="center", fontsize=9.0, color=BLUE_D, transform=ax.transAxes)
 
-            ax.text(0.752, 0.575,
-                    r"Learned energy on $S^1 \times \mathbb{R}$:  $H_\theta(\theta, \omega) = \frac{1}{2}\omega^2 + V_\theta(\sin\theta, 1-\cos\theta)$",
-                    ha="center", va="center", fontsize=9.1, color=INK, transform=ax.transAxes)
-            ax.text(0.752, 0.47,
+            ax.text(0.752, 0.555,
+                    r"Learned energy on $\mathbb{S}^1 \times \mathbb{R}$:  $H_\theta(\theta, \omega) = \frac{1}{2}\omega^2 + V_\theta(\sin\theta, 1-\cos\theta)$",
+                    ha="center", va="center", fontsize=9.0, color=INK, transform=ax.transAxes)
+            ax.text(0.752, 0.455,
                     r"Guaranteed passivity:   $\frac{dH_\theta}{dt} = -\nabla H_\theta^\top R_\theta \nabla H_\theta = -r_\theta\,\omega^2 \leq 0$",
-                    ha="center", va="center", fontsize=9.6, fontweight="bold", color=TEAL, transform=ax.transAxes)
-            ax.text(0.752, 0.35,
+                    ha="center", va="center", fontsize=9.5, fontweight="bold", color=TEAL, transform=ax.transAxes)
+            ax.text(0.752, 0.345,
                     r"Only $68$ parameters ($38\times$ smaller): cannot invent energy!",
                     ha="center", va="center", fontsize=9.2, fontweight="bold", color=BLUE_D, transform=ax.transAxes)
 
-        # Step 3: 2-Stage Training Curriculum (Bottom-Left) + Recovered Physics Banner (Bottom)
+        # Step 3: Recovered Physics Banner (Bottom)
         if step >= 3:
-            _card(ax, 0.015, 0.28, 0.45, 0.32, fc=WASH, ec=BLUE, lw=1.5, r=0.03)
-            ax.text(0.035, 0.55, "3. 2-Stage Multiple-Shooting Training", ha="left", va="center",
-                    fontsize=10.0, fontweight="bold", color=BLUE_D, transform=ax.transAxes)
-            ax.text(0.04, 0.44, "Stage A: 0.1 s 1-step warm-start (avoids frequency trap)",
-                    ha="left", va="center", fontsize=8.8, color=INK, transform=ax.transAxes)
-            ax.text(0.04, 0.34, "Stage B: K=16 shooting + grad clipping + L2 on residual",
-                    ha="left", va="center", fontsize=8.8, color=INK, transform=ax.transAxes)
-
             _card(ax, 0.015, 0.03, 0.97, 0.19, fc=BLUE_P, ec=BLUE, lw=1.5, r=0.03)
             ax.text(0.50, 0.155,
                     rf"Bonus: From noisy trajectories ($\sigma=0.02$), pH-ODE recovers exact physics automatically!",
@@ -985,6 +988,98 @@ def build_a05_team_sources(m: dict) -> None:
     save_fig(fig, "a05_team_sources")
 
 
+# =========================================================================
+# S15 : Part I Limits & Open Outlook (Coupled Weight ODEs θ(t)) (2 clicks)
+# =========================================================================
+def build_s15_limits(m: dict) -> None:
+    from matplotlib.patches import Ellipse, FancyBboxPatch
+
+    for step in (1, 2):
+        fig = plt.figure(figsize=(FIG_W, FIG_H), facecolor=PAPER)
+        ax = fig.add_axes([0.01, 0.02, 0.98, 0.96])
+        ax.axis("off")
+
+        # --- STEP 1: Structural Limits (Left Card, full height) ---
+        _card(ax, 0.015, 0.08, 0.455, 0.86, fc="#FDF2F3", ec=CORAL, lw=1.6, r=0.03)
+        ax.text(0.035, 0.875, "1. Structural Limits of ODE-Nets & pH-ODE", ha="left", va="center",
+                fontsize=10.8, fontweight="bold", color=CORAL, transform=ax.transAxes)
+        ax.text(0.035, 0.815, "Honest scope: pH-ODE is domain-specific (physics), not a general ODE-Net fix",
+                ha="left", va="center", fontsize=8.3, style="italic", color=GREY, transform=ax.transAxes)
+
+        # Clean centered schematic: RegNet/ResNet vs Single ODE-Net
+        _card(ax, 0.032, 0.14, 0.42, 0.61, fc=PAPER, ec=CORAL, lw=1.2, r=0.025)
+
+        # Top row: RegNet / ResNet stages
+        ax.text(0.045, 0.59, "RegNet / ResNet:", ha="left", va="center",
+                fontsize=9.5, fontweight="bold", color=BLUE_D, transform=ax.transAxes)
+        stage_specs = [
+            (0.185, 0.545, 0.056, 0.085, r"$d_1, \theta_1$"),
+            (0.273, 0.530, 0.060, 0.115, r"$d_2, \theta_2$"),
+            (0.365, 0.515, 0.065, 0.145, r"$d_3, \theta_3$"),
+        ]
+        for idx_s, (sx, sy, sw, sh, slbl) in enumerate(stage_specs):
+            _card(ax, sx, sy, sw, sh, fc=BLUE_P, ec=BLUE, lw=1.2, r=0.014)
+            ax.text(sx + sw / 2, sy + sh / 2, slbl, ha="center", va="center",
+                    fontsize=9.4, fontweight="bold", color=INK, transform=ax.transAxes)
+            if idx_s < 2:
+                nx = stage_specs[idx_s + 1][0]
+                ax.annotate("", xy=(nx - 0.008, 0.588), xytext=(sx + sw + 0.008, 0.588),
+                            xycoords=ax.transAxes, textcoords=ax.transAxes,
+                            arrowprops=dict(arrowstyle="->", color=BLUE, lw=1.6))
+
+        # Divider line inside schematic
+        ax.plot([0.050, 0.434], [0.435, 0.435], color=GREY_L, lw=1.0, ls="--", transform=ax.transAxes)
+
+        # Bottom row: Single ODE-Net (fixed dim, static shared theta)
+        ax.text(0.045, 0.295, "Single ODE-Net:", ha="left", va="center",
+                fontsize=9.5, fontweight="bold", color=CORAL, transform=ax.transAxes)
+        _card(ax, 0.185, 0.235, 0.245, 0.12, fc="#FCE8EA", ec=CORAL, lw=1.3, r=0.018)
+        ax.text(0.3075, 0.295, r"$\dot{\mathbf{z}} = f(\mathbf{z}, t, \theta)$  (fixed $d$, same $\theta$)",
+                ha="center", va="center", fontsize=9.6, fontweight="bold", color=INK, transform=ax.transAxes)
+
+        # --- STEP 2: Open Hypothesis — Continuous Weight ODE θ(t) (Right Card, full height) ---
+        if step >= 2:
+            ax.annotate("", xy=(0.512, 0.51), xytext=(0.475, 0.51),
+                        xycoords=ax.transAxes, textcoords=ax.transAxes,
+                        arrowprops=dict(arrowstyle="->", color=TEAL, lw=3.0))
+
+            _card(ax, 0.515, 0.08, 0.47, 0.86, fc="#E6F5F3", ec=TEAL, lw=1.8, r=0.03)
+            ax.text(0.535, 0.875, r"2. Open Hypothesis: Continuous Weight ODE $\theta(t)$", ha="left", va="center",
+                    fontsize=10.8, fontweight="bold", color=TEAL, transform=ax.transAxes)
+            ax.text(0.535, 0.815, r"What if weights $\theta(t)$ evolve via their own differential law $g$?",
+                    ha="left", va="center", fontsize=9.0, style="italic", color=BLUE_D, transform=ax.transAxes)
+
+            # Large centered white math equation card
+            _card(ax, 0.535, 0.22, 0.43, 0.50, fc=PAPER, ec=TEAL, lw=1.5, r=0.025)
+            ax.text(0.75, 0.57,
+                    r"$\frac{d\mathbf{z}(t)}{dt} = f(\mathbf{z}(t),\ \theta(t),\ t)$",
+                    ha="center", va="center", fontsize=14.5, color=INK, transform=ax.transAxes)
+
+            # Vector lightbulb icon next to the open-intuition d(theta)/dt equation
+            bx, by = 0.575, 0.385
+            rx, ry = 0.012, 0.012 * (FIG_W / FIG_H)
+            ax.add_patch(Ellipse((bx, by), 2 * rx, 2 * ry, fc="#FDE68A", ec="#D97706", lw=1.4,
+                                 transform=ax.transAxes, zorder=5))
+            ax.add_patch(FancyBboxPatch((bx - 0.0065, by - ry - 0.014), 0.013, 0.012,
+                                        boxstyle="round,pad=0.001,rounding_size=0.002",
+                                        fc="#94A3B8", ec="#475569", lw=1.0,
+                                        transform=ax.transAxes, zorder=5))
+            for ang in (35, 90, 145, 185, -5):
+                rad = np.deg2rad(ang)
+                ax.plot([bx + 1.35 * rx * np.cos(rad), bx + 1.85 * rx * np.cos(rad)],
+                        [by + 1.35 * ry * np.sin(rad), by + 1.85 * ry * np.sin(rad)],
+                        color="#D97706", lw=1.2, transform=ax.transAxes, zorder=5)
+
+            ax.text(0.768, 0.375,
+                    r"$\frac{d\theta(t)}{dt} = g(\theta(t),\ t,\ \phi)$",
+                    ha="center", va="center", fontsize=14.5, fontweight="bold", color=TEAL, transform=ax.transAxes)
+            ax.text(0.768, 0.275,
+                    r"(unknown operator $g$ to design / learn)",
+                    ha="center", va="center", fontsize=9.8, style="italic", color=BLUE_D, transform=ax.transAxes)
+
+        save_fig(fig, f"s15_limits_{step}")
+
+
 ALL_BUILDERS = [
     ("s04_chasm", build_s04_chasm),
     ("s05_resnet", build_s05_resnet),
@@ -994,6 +1089,7 @@ ALL_BUILDERS = [
     ("s11_nfe", build_s11_nfe),
     ("s12_stiff", build_s12_stiff),
     ("s13_lab2", build_s13_lab2),
+    ("s15_limits", build_s15_limits),
     ("a01_adjoint_proof", build_a01_adjoint_proof),
     ("a02_picard_solvers", build_a02_picard_solvers),
     ("a03_table1_erratum", build_a03_table1_erratum),
@@ -1014,6 +1110,7 @@ FIGURE_KEYS = (
     "s11_nfe_1", "s11_nfe_2", "s11_nfe_3",
     "s12_drift_1", "s12_drift_2", "s12_drift_3",
     "s13_pendulum_1", "s13_pendulum_2", "s13_pendulum_3",
+    "s15_limits_1", "s15_limits_2",
     "a01_adjoint_proof",
     "a02_picard_solvers",
     "a03_table1_erratum",
